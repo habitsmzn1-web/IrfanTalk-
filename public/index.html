@@ -20,7 +20,7 @@
 <meta charset="utf-8">
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612032236">
+<meta name="irf-version" content="3.1.0.2612032259">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1017,7 +1017,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -10321,7 +10321,8 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
   const mix = (h, t, k) => { const a = rgbOf(h), b = rgbOf(t); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
 
   const SEL = "button,[role=button],.hbtn,.avatar,.rav,.dial,.btn,.irf-hchip,.irf-fr-go,.irf-stepn,.irf-lk-btn,.irf-prof-save,#bottomToolbar,#composeMicBtn,#icAv,#chatAvatar,#myAvatar";
-  const SKIP = "#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
+  const ROUND_OK = "#bottomToolbar,.avatar,#icAv,#chatAvatar,#myAvatar,.rav,.dial";
+  const SKIP = ".irf-sheet,.irf-sheet *,#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
   const dark = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ""); return !!m && +m[1] <= 60 && +m[2] <= 60 && +m[3] <= 60 && (m[4] == null || +m[4] >= 0.85); };
   const darkGrad = (s) => /gradient/.test(s || "") && !/url\(/.test(s) && (() => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return !!m && +m[1] <= 70 && +m[2] <= 70 && +m[3] <= 70; })();
   const painted = new Set();
@@ -10356,6 +10357,8 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
       if (el.matches(SKIP)) return;
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) { el.__bcChk = ""; return; }
       if (r.width > innerWidth * 0.95 && r.height > innerHeight * 0.5) return;          /* whole screens, not buttons */
+      /* only real buttons (round or pill shaped) – list rows and cards (Settings etc.) keep their own colours */
+      if (!el.matches(ROUND_OK)) { const cs0 = getComputedStyle(el), m = Math.min(r.width, r.height), br = cs0.borderTopLeftRadius; const rad = /%$/.test(br) ? parseFloat(br) / 100 * m : parseFloat(br) || 0; if (rad < m * 0.4 - 1) return; if (el.closest(".page-body") && r.width > innerWidth * 0.6) return; }
       const cs = getComputedStyle(el);
       if (/url\(/.test(cs.backgroundImage) || el.querySelector(":scope > img")) return;   /* a person's photo stays a photo */
       const glass = el.closest("#irfanCallOverlay,#irfCam,#controlStudioPanel") && /rgba\(255, 255, 255, 0?\.(0\d|1\d|2[0-5])\d*\)/.test(cs.backgroundColor);   /* see-through grey buttons on the black call / camera screens */
