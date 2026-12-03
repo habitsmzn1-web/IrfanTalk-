@@ -20,7 +20,8 @@
 <meta charset="utf-8">
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612040011">
+<script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
+<meta name="irf-version" content="3.1.0.2612040336">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1017,7 +1018,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -7220,7 +7221,7 @@ function SYNTH() {
   /* people who tapped before (when it did not reach Firebase) are sent again once they are signed in */
   setInterval(() => { const u = me(); if (u && get("irfPlusAsked") === "1" && get("irfPlusSent") !== u.uid && !send.__busy) { send.__busy = 1; send("settings").finally(() => { send.__busy = 0; }); } }, 5000);
   function row() { return U.menuRow("IrfanTalk Plus", "Coming soon", () => show()); }
-  window.__plus = { show, row, has, early };
+  window.__plus = { show, row, has, early, signedIn: () => !!me0() };
   (window.__pages = window.__pages || {}).plus = show;
 })();
 
@@ -10210,7 +10211,10 @@ body.theme-dark #irfIsCard{background:#1f2326;border-color:#333}`;
   const PRESETS = [["Red", RED], ["Blue", "#2f7bff"], ["Green", "#25d366"], ["Yellow", "#ffcc00"], ["Orange", "#ff8a00"], ["Pink", "#ff4fa3"], ["Purple", "#a855f7"], ["Cyan", "#00d8ff"], ["White", "#ffffff"]];
   const get = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
   const put = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} };
-  const plus = () => !window.__plus || window.__plus.has("tapcolor");
+  const T0 = Date.now();
+  const plus = () => { if (!window.__plus) return true; let ok = false; try { ok = window.__plus.has("tapcolor"); } catch (e) {}
+    if (ok) { try { localStorage.setItem("irfPlusLast", "1"); } catch (e) {} return true; }
+    return get("irfPlusLast") === "1" && !(window.__plus.signedIn && window.__plus.signedIn()) && Date.now() - T0 < 20000; };
   const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || "") ? c.toLowerCase() : "";
   /* the colour actually used right now */
   function colour() {
@@ -10292,7 +10296,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
     });
   }
   new MutationObserver(scan).observe(document.body || document.documentElement, { childList: true });
-  apply(); setInterval(apply, 3000);   /* Plus can open later (Firebase); Accent may change */
+  apply(); setInterval(apply, 1000);   /* Plus can open later (Firebase); Accent may change */
   window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === "irfAccent") { last = null; apply(); } });
 })();
 
@@ -10308,7 +10312,13 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
   const PRESETS = [["Black", BLACK], ["Blue", "#1f5fd6"], ["Green", "#138a4b"], ["Red", "#c62828"], ["Purple", "#6d28d9"], ["Pink", "#c2185b"], ["Orange", "#e66a00"], ["Teal", "#00897b"], ["Grey", "#4b5563"], ["White", "#ffffff"]];
   const get = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
   const put = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} };
-  const plus = () => !window.__plus || window.__plus.has("btncolor");
+  /* Plus is only known after sign-in; remember the last answer so the colour is there from the first frame */
+  const T0 = Date.now();
+  const plus = () => { if (!window.__plus) return true; let ok = false; try { ok = window.__plus.has("btncolor"); } catch (e) {}
+    if (ok) { try { localStorage.setItem("irfPlusLast", "1"); } catch (e) {} return true; }
+    if (get("irfPlusLast") === "1" && !(window.__plus.signedIn && window.__plus.signedIn()) && Date.now() - T0 < 20000) return true;   /* still signing in */
+    if (Date.now() - T0 >= 20000) { try { localStorage.removeItem("irfPlusLast"); } catch (e) {} }
+    return false; };
   const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || "") ? c.toLowerCase() : "";
   function colour() {
     if (!plus()) return BLACK;
@@ -10322,7 +10332,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
 
   const SEL = "button,[role=button],.hbtn,.avatar,.rav,.dial,.btn,.irf-hchip,.irf-fr-go,.irf-stepn,.irf-lk-btn,.irf-prof-save,#bottomToolbar,#composeMicBtn,#icAv,#chatAvatar,#myAvatar";
   const ROUND_OK = "#bottomToolbar,.avatar,#icAv,#chatAvatar,#myAvatar,.rav,.dial";
-  const SKIP = ".irf-sheet,.irf-sheet *,#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
+  const SKIP = ".irf-sheet .page-body,.irf-sheet .page-body *,#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
   const dark = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ""); return !!m && +m[1] <= 60 && +m[2] <= 60 && +m[3] <= 60 && (m[4] == null || +m[4] >= 0.85); };
   const darkGrad = (s) => /gradient/.test(s || "") && !/url\(/.test(s) && (() => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return !!m && +m[1] <= 70 && +m[2] <= 70 && +m[3] <= 70; })();
   const painted = new Set();
@@ -10355,10 +10365,13 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
       if (el.__bc) return;
       const sig = el.className + "|" + (el.getAttribute("style") || ""); if (el.__bcChk === sig) return; el.__bcChk = sig;   /* already looked at, nothing changed */
       if (el.matches(SKIP)) return;
-      const r = el.getBoundingClientRect(); if (!r.width || !r.height) { el.__bcChk = ""; return; }
-      if (r.width > innerWidth * 0.95 && r.height > innerHeight * 0.5) return;          /* whole screens, not buttons */
-      /* only real buttons (round or pill shaped) – list rows and cards (Settings etc.) keep their own colours */
-      if (!el.matches(ROUND_OK)) { const cs0 = getComputedStyle(el), m = Math.min(r.width, r.height), br = cs0.borderTopLeftRadius; const rad = /%$/.test(br) ? parseFloat(br) / 100 * m : parseFloat(br) || 0; if (rad < m * 0.4 - 1) return; if (el.closest(".page-body") && r.width > innerWidth * 0.6) return; }
+      /* hidden screens are painted too (before they show), so nothing flashes black when you come back to them */
+      const r = el.getBoundingClientRect(), shown = r.width > 0 && r.height > 0;
+      if (shown && r.width > innerWidth * 0.95 && r.height > innerHeight * 0.5) return;          /* whole screens, not buttons */
+      /* only real buttons (round or pill shaped) – list rows and cards keep their own colours */
+      if (!el.matches(ROUND_OK)) { const br = getComputedStyle(el).borderTopLeftRadius;
+        if (shown) { const m = Math.min(r.width, r.height); const rad = /%$/.test(br) ? parseFloat(br) / 100 * m : parseFloat(br) || 0; if (rad < m * 0.4 - 1) return; if (el.closest(".page-body") && r.width > innerWidth * 0.6) return; }
+        else if (!(/%$/.test(br) ? parseFloat(br) >= 40 : parseFloat(br) >= 99)) { el.__bcChk = ""; return; } }
       const cs = getComputedStyle(el);
       if (/url\(/.test(cs.backgroundImage) || el.querySelector(":scope > img")) return;   /* a person's photo stays a photo */
       const glass = el.closest("#irfanCallOverlay,#irfCam,#controlStudioPanel") && /rgba\(255, 255, 255, 0?\.(0\d|1\d|2[0-5])\d*\)/.test(cs.backgroundColor);   /* see-through grey buttons on the black call / camera screens */
@@ -10367,6 +10380,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
     });
   }
   function apply() {
+    const early = document.getElementById("irfBcEarly"); if (early) early.remove();   /* removed and repainted in the same moment, so no frame is drawn in between */   /* the start-up colour is replaced by the real painting */
     const C = colour();
     document.documentElement.style.setProperty("--irf-btn", C);
     if (C === cur) { scan(); return; }
@@ -10379,7 +10393,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
   let q = 0;
   /* a button that was black only in one state (e.g. "selected") must go back when the state changes; tap glow classes do not count */
   const classDiff = (r) => { const o = new Set((r.oldValue || "").split(/\s+/)), n = new Set((r.target.getAttribute("class") || "").split(/\s+/)); const d = [...o].filter((x) => !n.has(x)).concat([...n].filter((x) => !o.has(x))).filter(Boolean); return d.length === 1 ? d[0] : d.join(" ") || "rg"; };
-  new MutationObserver((recs) => { if (cur === BLACK) return; recs.forEach((r) => { if (r.type === "attributes" && r.target.__bc && !/^(rg|ptt-on)$/.test(classDiff(r))) unpaint(r.target); }); if (q) return; q = setTimeout(() => { q = 0; scan(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+  new MutationObserver((recs) => { if (cur === BLACK) return; recs.forEach((r) => { if (r.type === "attributes" && r.target.__bc && !/^(rg|ptt-on)$/.test(classDiff(r))) unpaint(r.target); }); scan(); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
 
   const cs = document.createElement("style");
   cs.textContent = `
@@ -10438,6 +10452,46 @@ body.theme-dark #irfBcCard{background:#1f2326;border-color:#333}`;
   new MutationObserver(addCard).observe(document.body || document.documentElement, { childList: true });
   apply(); setInterval(apply, 2000);   /* Plus can open later (Firebase); Accent may change; new screens */
   window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === "irfAccent") apply(); });
+})();
+
+</script>
+<script id="irfRaised">
+/* Round buttons look raised (like the big Talk button): a soft light on the top-left, a little shade at the bottom
+   and a small shadow under the button. Works with any Button colour and over profile photos.
+   + fix: your own profile photo on the top-left button was hidden by the button's black background rule. */
+(function () {
+  "use strict";
+  const R = ".hbtn,.avatar,#controlStudioBtn,#chatView .chat-head .icon,#composeMicBtn,#chatTalkBtn,.rcard .rav,.irf-fr-go";
+  const st = document.createElement("style"); st.id = "irfRaisedCss";
+  st.textContent = `
+:is(${R}){filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
+:is(.avatar,#chatView .chat-head .icon,#composeMicBtn,.rcard .rav,.irf-fr-go):not([style*="position: fixed"]){position:relative}
+:is(${R})::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.30),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 55%),
+             radial-gradient(circle at 50% 115%,rgba(0,0,0,.38),rgba(0,0,0,0) 58%)}
+:is(${R}):active{filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+:is(${R}):active::after{background:radial-gradient(circle at 50% 80%,rgba(255,255,255,.12),rgba(255,255,255,0) 55%),radial-gradient(circle at 50% -10%,rgba(0,0,0,.35),rgba(0,0,0,0) 60%)}
+body.theme-dark :is(${R}){filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+:is(${R})>svg,:is(${R})>img{position:relative;z-index:2}`;
+  document.head.append(st);
+
+  /* profile photos on buttons: the button rule "background:#000 !important" also blanked the photo */
+  function fixPhoto(el) {
+    if (!el || !el.style) return;
+    const bi = el.style.getPropertyValue("background-image");
+    if (/url\(/.test(bi) && el.style.getPropertyPriority("background-image") !== "important") el.style.setProperty("background-image", bi, "important");
+  }
+  const orig = window.setAvatar;
+  if (typeof orig === "function") {
+    window.setAvatar = function (el, p, name) {
+      const r = orig.apply(this, arguments);
+      try { if (el && !(p && p.photo)) el.style.removeProperty("background-image"); fixPhoto(el); } catch (e) {}
+      return r;
+    };
+  }
+  const scan = () => document.querySelectorAll(".hbtn[style*='url('],.avatar[style*='url(']").forEach(fixPhoto);
+  new MutationObserver(scan).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["style"] });
+  scan();
 })();
 
 </script>
