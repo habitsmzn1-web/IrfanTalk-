@@ -20,7 +20,7 @@
 <meta charset="utf-8">
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612032105">
+<meta name="irf-version" content="3.1.0.2612032236">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1017,7 +1017,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -3953,12 +3953,12 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     const draw = () => { const c = get("irfOrient") || "auto"; box.replaceChildren(...Object.keys(OR).map((k) => menuRow(OR[k], c === k ? "✓" : "", async () => { put("irfOrient", k); const ok = await applyOrient(true); draw(); if (!ok && k !== "auto") toast(orientMsg); }))); };
     s.box.append(box, note("Auto lets the phone rotate the screen. Portrait or Landscape keeps IrfanTalk in that direction. Some phones allow this only in full screen or after Add to home screen.")); draw();
   }
-  const RESET_KEYS = ["appTheme", "irfCompact", "irfCallStyle", "irfFs", "irfFf", "irfWp", "irfWpImg", "irfWpDim", "irfAccent", "irfEye", "irfEyeLvl", "irfEyeSched", "irfOrient"];
+  const RESET_KEYS = ["appTheme", "irfCompact", "irfCallStyle", "irfFs", "irfFf", "irfWp", "irfWpImg", "irfWpDim", "irfAccent", "irfTapColor", "irfBtnColor", "irfEye", "irfEyeLvl", "irfEyeSched", "irfOrient"];
   async function resetAppearance(redraw) {
     if (!(await window.__confirm("Reset theme, accent, fonts, wallpaper and eye comfort to default?"))) return;
     const snap = {}; RESET_KEYS.forEach((k) => { snap[k] = get(k); del(k); });
-    U.applySettings(); applyAccent(); applyEye(); applyOrient(false); if (window.__irfApply) window.__irfApply(); if (window.__wpApply) window.__wpApply(); if (redraw) redraw();
-    window.__undo("Appearance reset to default", () => { RESET_KEYS.forEach((k) => { if (snap[k] != null) put(k, snap[k]); }); U.applySettings(); applyAccent(); applyEye(); applyOrient(false); if (window.__irfApply) window.__irfApply(); if (window.__wpApply) window.__wpApply(); toast("Appearance restored"); if (redraw) redraw(); }, 10000);
+    U.applySettings(); applyAccent(); if (window.__tapColor) window.__tapColor.apply(); if (window.__btnColor) window.__btnColor.apply(); applyEye(); applyOrient(false); if (window.__irfApply) window.__irfApply(); if (window.__wpApply) window.__wpApply(); if (redraw) redraw();
+    window.__undo("Appearance reset to default", () => { RESET_KEYS.forEach((k) => { if (snap[k] != null) put(k, snap[k]); }); U.applySettings(); applyAccent(); if (window.__tapColor) window.__tapColor.apply(); if (window.__btnColor) window.__btnColor.apply(); applyEye(); applyOrient(false); if (window.__irfApply) window.__irfApply(); if (window.__wpApply) window.__wpApply(); toast("Appearance restored"); if (redraw) redraw(); }, 10000);
   }
   window.__themeExtras = function (redraw) {
     const sw = el("div", "display:flex;gap:10px;flex-wrap:wrap"), cur = get("irfAccent") || "";
@@ -3977,7 +3977,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
       heading("Screen"), menuRow("Screen orientation", OR[get("irfOrient") || "auto"], () => orientPage(redraw)),
       heading("Default design"), btn("Reset appearance to default", () => resetAppearance(redraw), "background:#444")];
   };
-  applyAccent(); applyEye(); setInterval(applyEye, 60000); setTimeout(() => applyOrient(false), 1500);
+  applyAccent(); if (window.__tapColor) window.__tapColor.apply(); if (window.__btnColor) window.__btnColor.apply(); applyEye(); setInterval(applyEye, 60000); setTimeout(() => applyOrient(false), 1500);
 
   /* ================= Sound extras: message tone + touch sounds ================= */
   const toneName = () => (window.__toneName ? window.__toneName() : "IrfanTalk");
@@ -7144,6 +7144,8 @@ function SYNTH() {
     ["☁️", "Cloud backup", "–", "Chats and vault on a new phone"],
     ["🎵", "Ringtones & tones", "4 ringtones, 6 message tones", "16 ringtones, 19 tones, your own ringtone"],
     ["🔍", "Icon size", "Normal", "Make all app icons smaller or bigger (80%–150%)"],
+    ["🎯", "Tap highlight colour", "Red", "Any colour for the glow when you tap a button"],
+    ["🎨", "Button colour", "Black", "Any colour for all the black buttons"],
     ["🖼", "Wallpaper & themes", "Colours", "Your photo as chat wallpaper, extra themes, ⭐ badge"],
     ["🙈", "Private chats", "Lock chat", "Hide chat"],
     ["🫥", "Blur chat", "–", "Blur messages on both phones, tap to read"],
@@ -7151,7 +7153,7 @@ function SYNTH() {
     ["🎭", "Fake PIN", "–", "A second PIN that opens an empty IrfanTalk, with a silent SOS"],
     ["🗣", "Voice translator", "–", "Speak any language in your own voice (coming later)"]
   ];
-  const REASON = { reels: "You have posted 3 reels this week. More reels come with IrfanTalk Plus.", callstyle: "Big circle, Square and Full photo call screens come with IrfanTalk Plus.", tones: "This tone comes with IrfanTalk Plus.", wallpaper: "Your own photo as chat wallpaper comes with IrfanTalk Plus.", hide: "Hiding chats comes with IrfanTalk Plus. Locking a chat stays free.", editor: "Filters, drawing and text come with IrfanTalk Plus.", decoy: "A fake PIN that opens an empty IrfanTalk comes with IrfanTalk Plus.", iconsize: "Making app icons smaller or bigger comes with IrfanTalk Plus.", blur: "Blur chat comes with IrfanTalk Plus. Lock chat, Vault and Privacy shield stay free." };
+  const REASON = { reels: "You have posted 3 reels this week. More reels come with IrfanTalk Plus.", callstyle: "Big circle, Square and Full photo call screens come with IrfanTalk Plus.", tones: "This tone comes with IrfanTalk Plus.", wallpaper: "Your own photo as chat wallpaper comes with IrfanTalk Plus.", hide: "Hiding chats comes with IrfanTalk Plus. Locking a chat stays free.", editor: "Filters, drawing and text come with IrfanTalk Plus.", decoy: "A fake PIN that opens an empty IrfanTalk comes with IrfanTalk Plus.", iconsize: "Making app icons smaller or bigger comes with IrfanTalk Plus.", tapcolor: "Choosing your own tap highlight colour comes with IrfanTalk Plus.", btncolor: "Choosing your own button colour comes with IrfanTalk Plus.", blur: "Blur chat comes with IrfanTalk Plus. Lock chat, Vault and Privacy shield stay free." };
   /* early users (who used IrfanTalk before Plus) keep every Plus feature open */
   /* old friends: an IrfanTalk account that already existed keeps every Plus feature, on every phone and browser.
      Only the account's own creation date counts (not this phone), so a new account never gets it for free. */
@@ -10195,6 +10197,244 @@ body.theme-dark #irfIsCard{background:#1f2326;border-color:#333}`;
       window.__irfFsTold = 1; toast("Left full screen: Ctrl+N / Ctrl+W / Ctrl+T now go to the browser. Press F11 in Studio to go full screen again.");
     }
   });
+})();
+
+</script>
+<script id="irfTapcolor">
+/* ⭐ Plus: Tap highlight colour – the glow a button gets when you tap it (channel buttons, Talk button, Control Studio…)
+   is red for everyone. Plus members can pick any colour in Settings › Theme & appearance.
+   Saved as irfTapColor: "" = red (default), "accent" = follow the Accent colour, or a #rrggbb colour. */
+(function () {
+  "use strict";
+  const KEY = "irfTapColor", RED = "#ff2b2b";
+  const PRESETS = [["Red", RED], ["Blue", "#2f7bff"], ["Green", "#25d366"], ["Yellow", "#ffcc00"], ["Orange", "#ff8a00"], ["Pink", "#ff4fa3"], ["Purple", "#a855f7"], ["Cyan", "#00d8ff"], ["White", "#ffffff"]];
+  const get = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const put = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} };
+  const plus = () => !window.__plus || window.__plus.has("tapcolor");
+  const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || "") ? c.toLowerCase() : "";
+  /* the colour actually used right now */
+  function colour() {
+    if (!plus()) return RED;
+    const v = get(KEY);
+    if (v === "accent") return hex(get("irfAccent")) || RED;
+    return hex(v) || RED;
+  }
+  const st = document.createElement("style"); st.id = "irfTapColorCss"; document.head.append(st);
+  let last = null;
+  function apply() {
+    const C = colour(), R = document.documentElement;
+    if (C === last) return; last = C;
+    R.style.setProperty("--irf-tap", C);
+    if (C === RED) { R.classList.remove("irf-tc"); st.textContent = ""; return; }
+    R.classList.add("irf-tc");
+    const h = "html.irf-tc ";
+    st.textContent = `
+${h}.rg,${h}.rg.ptt-on{border-color:${C}!important;box-shadow:0 0 0 3px ${C},0 0 16px 3px ${C}99!important}
+${h}.ptt-on{border-color:${C}!important;box-shadow:0 0 0 4px ${C},0 0 26px ${C}aa!important}
+${h}.ptt-on::before{background:repeating-conic-gradient(${C} 0 1.4deg,transparent 1.4deg 10deg)!important}
+${h}#controlStudioBtn.ptt-on{border-color:${C}!important}
+${h}#chatTalkBtn.ptt-on,${h}#chatTalkBtn.rg,${h}#homeTalkBtn.ptt-on,${h}#homeTalkBtn.rg{border-color:${C}!important;box-shadow:0 0 0 4px ${C},0 0 26px ${C}aa!important}
+${h}#controlStudioPanel .control-ring button.rg i{border-color:${C}!important;box-shadow:0 0 0 3px ${C},0 0 16px ${C}99!important}
+${h}.irf-belt button.rg,${h}.irf-belt button.ptt-on,${h}button.rg:has(> .avatar),${h}button.ptt-on:has(> .avatar){box-shadow:none!important;border-color:transparent!important;outline:0!important;background:transparent!important}
+${h}.irf-belt button.rg > .avatar,${h}.irf-belt button.ptt-on > .avatar,${h}button.rg > .avatar,${h}button.ptt-on > .avatar{box-shadow:0 0 0 3px ${C},0 0 16px 3px ${C}99!important}`;
+  }
+  window.__tapColor = { apply, colour };
+
+  const cs = document.createElement("style");
+  cs.textContent = `
+#irfTcCard{background:var(--panel,#fff);border:1px solid var(--line,#e3e3e3);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+#irfTcCard .tc-top{display:flex;align-items:center;gap:10px;font-weight:700}
+#irfTcCard .tc-pv{margin-left:auto;width:40px;height:40px;border-radius:50%;background:#2a2d31;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 0 0 3px var(--tc),0 0 16px 3px color-mix(in srgb,var(--tc) 60%,transparent)}
+#irfTcCard .tc-sw{display:flex;flex-wrap:wrap;gap:10px}
+#irfTcCard .tc-sw button{width:34px;height:34px;min-width:34px;max-width:34px;min-height:34px;flex:0 0 34px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line,#ccc);padding:0;cursor:pointer;position:relative}
+#irfTcCard .tc-sw button.on{outline:3px solid currentColor;outline-offset:2px}
+#irfTcCard .tc-row{display:flex;gap:8px;flex-wrap:wrap}
+#irfTcCard .tc-row button,#irfTcCard .tc-row label{flex:1;min-width:120px;min-height:38px;border-radius:10px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#irfTcCard .tc-row .on{border-color:currentColor;border-width:2px}
+#irfTcCard .tc-row input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+#irfTcCard.irf-lock{cursor:pointer}
+#irfTcCard.irf-lock .tc-sw,#irfTcCard.irf-lock .tc-row{pointer-events:none;opacity:.45}
+body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
+  document.head.append(cs);
+
+  function card() {
+    const c = document.createElement("div"); c.id = "irfTcCard";
+    const lock = !plus();
+    if (lock) c.classList.add("irf-lock");
+    c.innerHTML = '<div class="tc-top"><span>Tap highlight colour' + (lock ? " ★" : "") + '</span><span class="tc-pv" aria-hidden="true">IT</span></div>' +
+      '<div class="tc-sw" role="group" aria-label="Tap highlight colours">' + PRESETS.map(([n, v]) => '<button type="button" data-c="' + v + '" title="' + n + '" aria-label="' + n + '" style="background:' + v + '"></button>').join("") + "</div>" +
+      '<div class="tc-row"><button type="button" data-c="accent">Same as Accent</button><label>Custom <input type="color" aria-label="Custom tap highlight colour"></label></div>';
+    const pick = c.querySelector("input[type=color]");
+    const show = () => {
+      const v = lock ? "" : get(KEY), C = lock ? RED : colour();
+      c.style.setProperty("--tc", C);
+      c.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === "accent" ? v === "accent" : (hex(v) || RED) === b.dataset.c && v !== "accent"));
+      const isCustom = !!hex(v) && !PRESETS.some((p) => p[1] === hex(v));
+      pick.parentElement.classList.toggle("on", isCustom);
+      pick.value = hex(v) || C;
+    };
+    const set = (v) => { put(v === RED ? "" : v); last = null; apply(); show(); };
+    show();
+    if (lock) { c.onclick = () => window.__plus && window.__plus.show("tapcolor"); return c; }
+    c.querySelectorAll("[data-c]").forEach((b) => { b.onclick = () => set(b.dataset.c); });
+    pick.oninput = () => set(pick.value.toLowerCase());
+    return c;
+  }
+  function scan() {
+    document.querySelectorAll(".irf-sheet").forEach((sh) => {
+      if (sh.__irfTc) return;
+      const t = sh.querySelector(".page-head strong");
+      if (!t || !/^Theme & appearance$|^थीम|^Theme/i.test(t.textContent.trim())) return;
+      const b = sh.querySelector(".page-body"); if (!b) return;
+      sh.__irfTc = 1;
+      const h = document.createElement("div"); h.style.cssText = "font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#777;margin-top:8px"; h.textContent = "Tap highlight ⭐";
+      b.append(h, card());
+    });
+  }
+  new MutationObserver(scan).observe(document.body || document.documentElement, { childList: true });
+  apply(); setInterval(apply, 3000);   /* Plus can open later (Firebase); Accent may change */
+  window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === "irfAccent") { last = null; apply(); } });
+})();
+
+</script>
+<script id="irfBtncolor">
+/* ⭐ Plus: Button colour – every black button in the app (header buttons, bottom bar, Talk/mic button, channel
+   avatars, chat buttons, dialogs…) can take another colour. Black stays for everyone; other colours are Plus.
+   Saved as irfBtnColor: "" = black (default), "accent" = follow the Accent colour, or a #rrggbb colour.
+   Works by finding black buttons on screen and painting them, so new screens are covered without listing them. */
+(function () {
+  "use strict";
+  const KEY = "irfBtnColor", BLACK = "#000000";
+  const PRESETS = [["Black", BLACK], ["Blue", "#1f5fd6"], ["Green", "#138a4b"], ["Red", "#c62828"], ["Purple", "#6d28d9"], ["Pink", "#c2185b"], ["Orange", "#e66a00"], ["Teal", "#00897b"], ["Grey", "#4b5563"], ["White", "#ffffff"]];
+  const get = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const put = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} };
+  const plus = () => !window.__plus || window.__plus.has("btncolor");
+  const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || "") ? c.toLowerCase() : "";
+  function colour() {
+    if (!plus()) return BLACK;
+    const v = get(KEY);
+    if (v === "accent") return hex(get("irfAccent")) || BLACK;
+    return hex(v) || BLACK;
+  }
+  const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+  const lum = (h) => { const [r, g, b] = rgbOf(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const mix = (h, t, k) => { const a = rgbOf(h), b = rgbOf(t); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+
+  const SEL = "button,[role=button],.hbtn,.avatar,.rav,.dial,.btn,.irf-hchip,.irf-fr-go,.irf-stepn,.irf-lk-btn,.irf-prof-save,#bottomToolbar,#composeMicBtn,#icAv,#chatAvatar,#myAvatar";
+  const SKIP = "#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
+  const dark = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ""); return !!m && +m[1] <= 60 && +m[2] <= 60 && +m[3] <= 60 && (m[4] == null || +m[4] >= 0.85); };
+  const darkGrad = (s) => /gradient/.test(s || "") && !/url\(/.test(s) && (() => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return !!m && +m[1] <= 70 && +m[2] <= 70 && +m[3] <= 70; })();
+  const painted = new Set();
+  let cur = BLACK;
+
+  function paint(el, C) {
+    const s = el.style;
+    if (!el.__bc) el.__bc = { bg: s.getPropertyValue("background-color"), bgp: s.getPropertyPriority("background-color"), bi: s.getPropertyValue("background-image"), bip: s.getPropertyPriority("background-image"), c: s.getPropertyValue("color"), cp: s.getPropertyPriority("color"), grad: el.__bcGrad };
+    const ink = lum(C) > 0.55 ? "#111" : "#fff";
+    if (el.__bc.grad) s.setProperty("background-image", "radial-gradient(circle at 35% 25%," + mix(C, "#ffffff", 0.25) + "," + C + " 60%," + mix(C, "#000000", 0.45) + ")", "important");
+    s.setProperty("background-color", C, "important");
+    if (el.tagName !== "SECTION") s.setProperty("color", ink, "important");
+    el.setAttribute("data-irf-bc", ink === "#111" ? "dark" : "");
+    /* icons drawn in fixed white (not the text colour) would vanish on a light button: flip just those */
+    el.querySelectorAll("svg").forEach((sv) => { sv.classList.remove("irf-bc-inv"); if (ink !== "#111") return;
+      const sh = sv.querySelector("path,circle,rect,line,polyline,polygon,ellipse") || sv, c = getComputedStyle(sh), W = /rgb\(255, 255, 255\)/;
+      if (W.test(c.stroke) || (W.test(c.fill) && !/none/.test(c.fill))) sv.classList.add("irf-bc-inv"); });
+    painted.add(el);
+  }
+  function unpaint(el) {
+    const o = el.__bc, s = el.style; if (!o) return;
+    const back = (p, v, pr) => { if (v) s.setProperty(p, v, pr); else s.removeProperty(p); };
+    back("background-color", o.bg, o.bgp); if (o.grad) back("background-image", o.bi, o.bip); back("color", o.c, o.cp);   /* never wipe a photo set on an avatar meanwhile */
+    el.querySelectorAll("svg.irf-bc-inv").forEach((sv) => sv.classList.remove("irf-bc-inv"));
+    el.removeAttribute("data-irf-bc"); delete el.__bc; painted.delete(el); el.__bcChk = "";
+  }
+  function scan() {
+    if (cur === BLACK) return;
+    document.querySelectorAll(SEL).forEach((el) => {
+      if (el.__bc) return;
+      const sig = el.className + "|" + (el.getAttribute("style") || ""); if (el.__bcChk === sig) return; el.__bcChk = sig;   /* already looked at, nothing changed */
+      if (el.matches(SKIP)) return;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) { el.__bcChk = ""; return; }
+      if (r.width > innerWidth * 0.95 && r.height > innerHeight * 0.5) return;          /* whole screens, not buttons */
+      const cs = getComputedStyle(el);
+      if (/url\(/.test(cs.backgroundImage) || el.querySelector(":scope > img")) return;   /* a person's photo stays a photo */
+      const glass = el.closest("#irfanCallOverlay,#irfCam,#controlStudioPanel") && /rgba\(255, 255, 255, 0?\.(0\d|1\d|2[0-5])\d*\)/.test(cs.backgroundColor);   /* see-through grey buttons on the black call / camera screens */
+      if (dark(cs.backgroundColor) && cs.backgroundImage === "none" || glass) { el.__bcGrad = false; paint(el, cur); }
+      else if (darkGrad(cs.backgroundImage)) { el.__bcGrad = true; paint(el, cur); }
+    });
+  }
+  function apply() {
+    const C = colour();
+    document.documentElement.style.setProperty("--irf-btn", C);
+    if (C === cur) { scan(); return; }
+    cur = C;
+    if (C === BLACK) { [...painted].forEach(unpaint); return; }
+    [...painted].forEach((el) => { if (el.isConnected) paint(el, C); else painted.delete(el); });
+    scan();
+  }
+  window.__btnColor = { apply, colour, painted: () => painted.size };
+  let q = 0;
+  /* a button that was black only in one state (e.g. "selected") must go back when the state changes; tap glow classes do not count */
+  const classDiff = (r) => { const o = new Set((r.oldValue || "").split(/\s+/)), n = new Set((r.target.getAttribute("class") || "").split(/\s+/)); const d = [...o].filter((x) => !n.has(x)).concat([...n].filter((x) => !o.has(x))).filter(Boolean); return d.length === 1 ? d[0] : d.join(" ") || "rg"; };
+  new MutationObserver((recs) => { if (cur === BLACK) return; recs.forEach((r) => { if (r.type === "attributes" && r.target.__bc && !/^(rg|ptt-on)$/.test(classDiff(r))) unpaint(r.target); }); if (q) return; q = setTimeout(() => { q = 0; scan(); }, 120); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+
+  const cs = document.createElement("style");
+  cs.textContent = `
+svg.irf-bc-inv{filter:invert(1) brightness(.15)}
+#irfBcCard{background:var(--panel,#fff);border:1px solid var(--line,#e3e3e3);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+#irfBcCard .bc-top{display:flex;align-items:center;gap:10px;font-weight:700}
+#irfBcCard .bc-pv{margin-left:auto;display:flex;gap:8px}
+#irfBcCard .bc-pv i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid #aeb4bb;font-style:normal}
+#irfBcCard .bc-sw{display:flex;flex-wrap:wrap;gap:10px}
+#irfBcCard .bc-sw button{width:34px;height:34px;min-width:34px;max-width:34px;min-height:34px;flex:0 0 34px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line,#ccc);padding:0;cursor:pointer}
+#irfBcCard .bc-sw button.on{outline:3px solid currentColor;outline-offset:2px}
+#irfBcCard .bc-row{display:flex;gap:8px;flex-wrap:wrap}
+#irfBcCard .bc-row button,#irfBcCard .bc-row label{flex:1;min-width:120px;min-height:38px;border-radius:10px;border:1px solid var(--line,#ddd);background:transparent!important;color:inherit!important;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#irfBcCard .bc-row .on{border-color:currentColor;border-width:2px}
+#irfBcCard .bc-row input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+#irfBcCard.irf-lock{cursor:pointer}
+#irfBcCard.irf-lock .bc-sw,#irfBcCard.irf-lock .bc-row{pointer-events:none;opacity:.45}
+body.theme-dark #irfBcCard{background:#1f2326;border-color:#333}`;
+  document.head.append(cs);
+
+  const ICS = ['<path d="M4 6h16v10H8l-4 4z"/>', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'];
+  function card() {
+    const c = document.createElement("div"); c.id = "irfBcCard";
+    const lock = !plus();
+    if (lock) c.classList.add("irf-lock");
+    c.innerHTML = '<div class="bc-top"><span>Button colour' + (lock ? " ★" : "") + '</span><span class="bc-pv" aria-hidden="true">' + ICS.map((d) => '<i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg></i>").join("") + "</span></div>" +
+      '<div class="bc-sw" role="group" aria-label="Button colours">' + PRESETS.map(([n, v]) => '<button type="button" data-c="' + v + '" title="' + n + '" aria-label="' + n + '" style="background:' + v + '"></button>').join("") + "</div>" +
+      '<div class="bc-row"><button type="button" data-c="accent">Same as Accent</button><label>Custom <input type="color" aria-label="Custom button colour"></label></div>';
+    const pick = c.querySelector("input[type=color]");
+    const show = () => {
+      const v = lock ? "" : get(KEY), C = lock ? BLACK : colour();
+      c.querySelectorAll(".bc-pv i").forEach((i) => { i.style.background = C; i.style.color = lum(C) > 0.55 ? "#111" : "#fff"; });
+      c.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === "accent" ? v === "accent" : (hex(v) || BLACK) === b.dataset.c && v !== "accent"));
+      const isCustom = !!hex(v) && !PRESETS.some((p) => p[1] === hex(v));
+      pick.parentElement.classList.toggle("on", isCustom);
+      pick.value = hex(v) || C;
+    };
+    const set = (v) => { put(v === BLACK ? "" : v); apply(); show(); };
+    show();
+    if (lock) { c.onclick = () => window.__plus && window.__plus.show("btncolor"); return c; }
+    c.querySelectorAll("[data-c]").forEach((b) => { b.onclick = () => set(b.dataset.c); });
+    pick.oninput = () => set(pick.value.toLowerCase());
+    return c;
+  }
+  function addCard() {
+    document.querySelectorAll(".irf-sheet").forEach((sh) => {
+      if (sh.__irfBc) return;
+      const t = sh.querySelector(".page-head strong");
+      if (!t || !/^Theme & appearance$|^थीम|^Theme/i.test(t.textContent.trim())) return;
+      const b = sh.querySelector(".page-body"); if (!b) return;
+      sh.__irfBc = 1;
+      const h = document.createElement("div"); h.style.cssText = "font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#777;margin-top:8px"; h.textContent = "Button colour ⭐";
+      b.append(h, card());
+    });
+  }
+  new MutationObserver(addCard).observe(document.body || document.documentElement, { childList: true });
+  apply(); setInterval(apply, 2000);   /* Plus can open later (Firebase); Accent may change; new screens */
+  window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === "irfAccent") apply(); });
 })();
 
 </script>
