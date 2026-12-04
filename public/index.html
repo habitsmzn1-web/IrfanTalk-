@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612040711">
+<meta name="irf-version" content="3.1.0.2612041314">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1018,7 +1018,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -10340,7 +10340,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
   const lum = (h) => { const [r, g, b] = rgbOf(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const mix = (h, t, k) => { const a = rgbOf(h), b = rgbOf(t); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
 
-  const SEL = ".irf-bc-yes,button,[role=button],.hbtn,.avatar,.rav,.dial,.btn,.irf-hchip,.irf-fr-go,.irf-stepn,.irf-lk-btn,.irf-prof-save,#bottomToolbar,#composeMicBtn,#icAv,#chatAvatar,#myAvatar";
+  const SEL = ".irf-bc-yes,#controlStudioPanel .control-ring button > i,button,[role=button],.hbtn,.avatar,.rav,.dial,.btn,.irf-hchip,.irf-fr-go,.irf-stepn,.irf-lk-btn,.irf-prof-save,#bottomToolbar,#composeMicBtn,#icAv,#chatAvatar,#myAvatar";
   const ROUND_OK = "#bottomToolbar,.avatar,#icAv,#chatAvatar,#myAvatar,.rav,.dial";
   const SKIP = ".irf-sheet .page-body,.irf-sheet .page-body *,#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
   const dark = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ""); return !!m && +m[1] <= 60 && +m[2] <= 60 && +m[3] <= 60 && (m[4] == null || +m[4] >= 0.85); };
@@ -10471,11 +10471,11 @@ body.theme-dark #irfBcCard{background:#1f2326;border-color:#333}`;
    + fix: your own profile photo on the top-left button was hidden by the button's black background rule. */
 (function () {
   "use strict";
-  const R = ".irf-bc-yes,.hbtn,.avatar,#controlStudioBtn,#chatView .chat-head .icon,#composeMicBtn,#chatTalkBtn,.rcard .rav,.irf-fr-go";
+  const R = ".irf-bc-yes,#controlStudioPanel .control-ring button > i,.hbtn,.avatar,#controlStudioBtn,#chatView .chat-head .icon,#composeMicBtn,#chatTalkBtn,.rcard .rav,.irf-fr-go";
   const st = document.createElement("style"); st.id = "irfRaisedCss";
   st.textContent = `
 :is(${R}){filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
-:is(.irf-bc-yes,.avatar,#chatView .chat-head .icon,#composeMicBtn,.rcard .rav,.irf-fr-go):not([style*="position: fixed"]){position:relative}
+:is(.irf-bc-yes,#controlStudioPanel .control-ring button > i,.avatar,#chatView .chat-head .icon,#composeMicBtn,.rcard .rav,.irf-fr-go):not([style*="position: fixed"]){position:relative}
 :is(${R})::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
   background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.30),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 55%),
              radial-gradient(circle at 50% 115%,rgba(0,0,0,.38),rgba(0,0,0,0) 58%)}
@@ -10520,6 +10520,128 @@ body.theme-dark :is(${R}){filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
   ["gesturestart", "gesturechange"].forEach((t) => document.addEventListener(t, (e) => { if (!zoomOk(e.target)) e.preventDefault(); }, { passive: false }));   /* iPhone */
   document.addEventListener("wheel", (e) => { if (e.ctrlKey && !zoomOk(e.target)) e.preventDefault(); }, { passive: false });   /* trackpad pinch on laptops */
   /* if the page got zoomed before this ran (or by the system), nothing else to do: the browser keeps it; next pinch is blocked */
+})();
+
+</script>
+<script id="irfCsring">
+/* Control Studio as one ring of buttons (like a colour wheel in a painting app):
+   - tap the Control Studio button: the buttons burst out of the middle into one circle
+   - turn the circle with your finger; flick it and it keeps spinning, slowing down by itself
+   - finger on a button = its name in the middle; lift without turning = that tool opens
+   - tap × in the middle (or the empty dimmed area, or Esc): the buttons fly back into the middle (same animation, reversed) */
+(function () {
+  "use strict";
+  const P = document.getElementById("controlStudioPanel");
+  const RING = document.getElementById("unifiedControlRing");
+  if (!P || !RING) return;
+  const css = document.createElement("style"); css.id = "irfCsRingCss";
+  css.textContent = `
+#controlStudioPanel.irf-ring:not(.hidden){background:rgba(0,0,0,.38)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:0!important;transition:background .25s,backdrop-filter .25s}
+#controlStudioPanel.irf-ring.irf-ring-off:not(.hidden){background:rgba(0,0,0,0)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#controlStudioPanel.irf-ring .studio-head{display:none!important}
+#controlStudioPanel.irf-ring #controlStudioRing{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;pointer-events:auto}
+#controlStudioPanel.irf-ring #unifiedControlRing{position:absolute!important;inset:0!important;display:block!important;touch-action:none}
+#controlStudioPanel.irf-ring .control-ring button{position:absolute!important;left:0!important;top:0!important;width:var(--sz)!important;height:var(--sz)!important;padding:0!important;margin:0!important;font-size:0!important;line-height:0!important;gap:0!important;border:0!important;background:transparent!important;touch-action:none;will-change:transform,opacity;transform:translate3d(var(--x,0),var(--y,0),0) scale(var(--s,1)) rotate(var(--r,0deg))!important;opacity:var(--o,1)}
+#controlStudioPanel.irf-ring .control-ring button > :not(i){display:none!important}
+#controlStudioPanel.irf-ring .control-ring button > i{width:var(--sz)!important;height:var(--sz)!important;margin:0!important;transition:box-shadow .12s}
+#controlStudioPanel.irf-ring .control-ring button.irf-hot > i{box-shadow:0 0 0 3px var(--irf-tap,#ff2b2b),0 0 18px var(--irf-tap,#ff2b2b)!important;transform:scale(1.18)}
+#irfRingX{position:fixed;z-index:10060;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:2px solid #c0c4c8;display:grid;place-items:center;color:#fff;font:700 30px/1 system-ui,sans-serif;background:var(--irf-btn,#000);box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer;touch-action:none}
+#irfRingLab{position:fixed;z-index:10060;width:220px;margin-left:-110px;text-align:center;color:#fff;font:700 17px/1.2 system-ui,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none;opacity:0;transition:opacity .12s}
+#controlStudioPanel.hidden ~ #irfRingX,#controlStudioPanel.hidden ~ #irfRingLab{display:none}`;
+  document.head.append(css);
+  P.classList.add("irf-ring");
+  const X = document.createElement("button"); X.type = "button"; X.id = "irfRingX"; X.className = "irf-bc-yes"; X.setAttribute("aria-label", "Close Control Studio"); X.textContent = "×";
+  const LAB = document.createElement("div"); LAB.id = "irfRingLab"; LAB.setAttribute("aria-live", "polite");
+  P.append(X, LAB);
+
+  let items = [], cx = 0, cy = 0, R = 130, SZ = 54, rot = 0, vel = 0, anim = null, spin = 0, state = "closed";
+  const jit = new Map();
+  const ease = { out: (t) => { const c = 1.4, c3 = c + 1; return 1 + c3 * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }, lin: (t) => t };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function geometry() {
+    items = [...RING.querySelectorAll("button")].filter((b) => getComputedStyle(b).display !== "none" && !b.hidden);
+    const n = items.length || 1, W = innerWidth, H = innerHeight;
+    R = Math.min(140, W / 2 - 36, H / 2 - 70);
+    SZ = Math.round(clamp(2 * Math.PI * R / n - 8, 40, 56));
+    const t = document.getElementById("homeTalkBtn"), tr = t && t.getBoundingClientRect();
+    cx = W / 2;
+    cy = tr && tr.width ? tr.top + tr.height / 2 : H * 0.56;
+    cy = clamp(cy, R + SZ / 2 + 70, H - R - SZ / 2 - 24);
+    items.forEach((b, i) => { b.style.setProperty("--sz", SZ + "px"); if (!jit.has(b)) jit.set(b, { dx: (Math.random() - .5) * 60, dy: (Math.random() - .5) * 60, r: (Math.random() - .5) * 60, d: Math.random() * 0.22 }); });
+    X.style.left = cx + "px"; X.style.top = cy + "px";
+    LAB.style.left = cx + "px"; LAB.style.top = (cy + 40) + "px";
+  }
+  function slot(i) { const a = (-90 + 360 * i / items.length + rot) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; }
+  /* p: 0 = gathered in the middle (hidden), 1 = in the circle */
+  function place(p) {
+    items.forEach((b, i) => {
+      const j = jit.get(b), q = clamp((p - j.d) / (1 - j.d), 0, 1), e = ease.out(q);
+      const [sx, sy] = slot(i), x0 = cx + j.dx, y0 = cy + j.dy;
+      const x = x0 + (sx - x0) * e, y = y0 + (sy - y0) * e;
+      b.style.setProperty("--x", (x - SZ / 2) + "px"); b.style.setProperty("--y", (y - SZ / 2) + "px");
+      b.style.setProperty("--s", (0.35 + 0.65 * Math.min(1, e)).toFixed(3));
+      b.style.setProperty("--r", (j.r * (1 - Math.min(1, e))).toFixed(1) + "deg");
+      b.style.setProperty("--o", Math.min(1, q * 2.2).toFixed(3));
+    });
+    X.style.transform = "scale(" + Math.max(0, ease.out(clamp(p * 1.3, 0, 1))).toFixed(3) + ")"; X.style.opacity = clamp(p * 2, 0, 1);
+  }
+  function run(from, to, ms, done) {
+    cancelAnimationFrame(anim); const t0 = performance.now();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; if (reduce) ms = 1;
+    const step = (now) => { const t = clamp((now - t0) / ms, 0, 1); place(from + (to - from) * t); if (t < 1) anim = requestAnimationFrame(step); else { anim = null; done && done(); } };
+    anim = requestAnimationFrame(step);
+  }
+  function opened() {
+    state = "opening"; geometry(); jit.clear(); geometry(); place(0);
+    P.classList.add("irf-ring-off"); requestAnimationFrame(() => P.classList.remove("irf-ring-off"));
+    run(0, 1, 340, () => { state = "open"; });
+  }
+  function close() {
+    if (state === "closing" || P.classList.contains("hidden")) return;
+    state = "closing"; cancelAnimationFrame(spin); hot(null);
+    P.classList.add("irf-ring-off");
+    run(1, 0, 280, () => { state = "closed"; P.classList.remove("irf-ring-off"); if (window.__closeControlStudio) window.__closeControlStudio(); });
+  }
+  window.__csRing = { close, rot: () => rot, state: () => state, center: () => [cx, cy, R, SZ] };
+  new MutationObserver(() => { if (!P.classList.contains("hidden") && state === "closed") opened(); else if (P.classList.contains("hidden")) { state = "closed"; cancelAnimationFrame(spin); hot(null); } }).observe(P, { attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", () => { if (state === "open") { geometry(); place(1); } });
+
+  function hot(b) { items.forEach((x) => x.classList.toggle("irf-hot", x === b)); LAB.textContent = b ? (b.getAttribute("aria-label") || b.title || "") : ""; LAB.style.opacity = b ? 1 : 0; }
+
+  /* turning the circle by hand (with a flick it keeps spinning) */
+  let drag = null, eatClick = false;
+  const ang = (x, y) => Math.atan2(y - cy, x - cx) * 180 / Math.PI;
+  P.addEventListener("pointerdown", (e) => {
+    if (state !== "open" || e.target === X) return;
+    const d = Math.hypot(e.clientX - cx, e.clientY - cy), btn = e.target.closest && e.target.closest(".control-ring button");
+    if (!btn && (d < R - SZ || d > R + SZ)) { drag = { bg: true, x: e.clientX, y: e.clientY }; return; }
+    cancelAnimationFrame(spin); vel = 0;
+    drag = { a: ang(e.clientX, e.clientY), x: e.clientX, y: e.clientY, moved: false, btn, t: performance.now(), id: e.pointerId };
+    hot(btn || null);
+  }, true);
+  P.addEventListener("pointermove", (e) => {
+    if (!drag || drag.bg) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { drag.moved = true; hot(null); }
+    if (!drag.moved) return;
+    const a = ang(e.clientX, e.clientY); let da = a - drag.a; if (da > 180) da -= 360; if (da < -180) da += 360;
+    const now = performance.now(), dt = Math.max(8, now - drag.t);
+    rot += da; vel = 0.7 * vel + 0.3 * (da / dt * 16.7); drag.a = a; drag.t = now; place(1);
+  }, true);
+  const up = (e) => {
+    if (!drag) return; const d = drag; drag = null;
+    if (d.bg) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && e.type === "pointerup") close(); return; }
+    hot(null);
+    if (d.moved) {
+      eatClick = true; setTimeout(() => { eatClick = false; }, 350);
+      const go = () => { vel *= 0.955; if (Math.abs(vel) < 0.03 || state !== "open") return; rot += vel; place(1); spin = requestAnimationFrame(go); };
+      if (Math.abs(vel) > 0.4) spin = requestAnimationFrame(go);
+    }
+  };
+  P.addEventListener("pointerup", up, true); P.addEventListener("pointercancel", up, true);
+  P.addEventListener("click", (e) => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  X.addEventListener("click", (e) => { e.preventDefault(); close(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && state === "open") close(); });
 })();
 
 </script>
