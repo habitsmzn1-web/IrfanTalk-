@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612041314">
+<meta name="irf-version" content="3.1.0.2612041345">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1018,7 +1018,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -10547,6 +10547,11 @@ body.theme-dark :is(${R}){filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
 #controlStudioPanel.irf-ring .control-ring button.irf-hot > i{box-shadow:0 0 0 3px var(--irf-tap,#ff2b2b),0 0 18px var(--irf-tap,#ff2b2b)!important;transform:scale(1.18)}
 #irfRingX{position:fixed;z-index:10060;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:2px solid #c0c4c8;display:grid;place-items:center;color:#fff;font:700 30px/1 system-ui,sans-serif;background:var(--irf-btn,#000);box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer;touch-action:none}
 #irfRingLab{position:fixed;z-index:10060;width:220px;margin-left:-110px;text-align:center;color:#fff;font:700 17px/1.2 system-ui,sans-serif;text-shadow:0 1px 4px #000;pointer-events:none;opacity:0;transition:opacity .12s}
+html body #controlStudioBtn{z-index:10150!important}
+html body:has(#chatView:not(.hidden)) #controlStudioBtn{display:flex!important}
+html body.studio-open #controlStudioBtn{display:flex!important;opacity:0!important;pointer-events:none!important}
+html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #controlStudioBtn{display:none!important}
+#controlStudioPanel.irf-ring:not(.hidden){z-index:10140!important}
 #controlStudioPanel.hidden ~ #irfRingX,#controlStudioPanel.hidden ~ #irfRingLab{display:none}`;
   document.head.append(css);
   P.classList.add("irf-ring");
@@ -10562,15 +10567,16 @@ body.theme-dark :is(${R}){filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
   function geometry() {
     items = [...RING.querySelectorAll("button")].filter((b) => getComputedStyle(b).display !== "none" && !b.hidden);
     const n = items.length || 1, W = innerWidth, H = innerHeight;
-    R = Math.min(140, W / 2 - 36, H / 2 - 70);
+    R = Math.min(140, Math.max(110, Math.min(W, H) / 2 - 50));
     SZ = Math.round(clamp(2 * Math.PI * R / n - 8, 40, 56));
-    const t = document.getElementById("homeTalkBtn"), tr = t && t.getBoundingClientRect();
-    cx = W / 2;
-    cy = tr && tr.width ? tr.top + tr.height / 2 : H * 0.56;
-    cy = clamp(cy, R + SZ / 2 + 70, H - R - SZ / 2 - 24);
+    /* the circle opens around the Control Studio button, wherever it is – even in a corner
+       (then part of the circle is off screen; turn it to bring the rest in) */
+    const b = document.getElementById("controlStudioBtn"), br = b && b.getBoundingClientRect();
+    if (br && br.width) { cx = br.left + br.width / 2; cy = br.top + br.height / 2; X.style.width = X.style.height = Math.round(br.width) + "px"; X.style.margin = (-br.width / 2) + "px 0 0 " + (-br.width / 2) + "px"; }
+    else { cx = W / 2; cy = H * 0.56; }
     items.forEach((b, i) => { b.style.setProperty("--sz", SZ + "px"); if (!jit.has(b)) jit.set(b, { dx: (Math.random() - .5) * 60, dy: (Math.random() - .5) * 60, r: (Math.random() - .5) * 60, d: Math.random() * 0.22 }); });
     X.style.left = cx + "px"; X.style.top = cy + "px";
-    LAB.style.left = cx + "px"; LAB.style.top = (cy + 40) + "px";
+    LAB.style.left = clamp(cx, 120, W - 120) + "px"; LAB.style.top = (cy + 46 > H - 40 ? cy - 70 : cy + 46) + "px";
   }
   function slot(i) { const a = (-90 + 360 * i / items.length + rot) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; }
   /* p: 0 = gathered in the middle (hidden), 1 = in the circle */
