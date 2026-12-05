@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612051423">
+<meta name="irf-version" content="3.1.0.2612051525">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1018,7 +1018,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -2347,9 +2347,9 @@ async function allPeople(){
 }
 function friendsSheet(start){
   if(get("irfPcFriends")==="1")return toast("Adding friends is turned off by parental control");
-  const s=sheet("Friends");const tabs=el("div","display:flex;gap:6px"),body=el("div","display:flex;flex-direction:column;gap:10px"),msg=el("div","font-size:13px;overflow-wrap:anywhere");
+  const s=sheet("Find friends");const tabs=el("div","display:flex;gap:6px"),body=el("div","display:flex;flex-direction:column;gap:10px"),msg=el("div","font-size:13px;overflow-wrap:anywhere");
   let tab="",seq=0,people=null;
-  const names={find:"Find people",mine:"My friends",req:"Requests"};const tb={};
+  const names={find:"Find people",mine:"Contacts",req:"Requests"};const tb={};
   tabs.className="irf-seg";Object.keys(names).forEach(k=>{tb[k]=el("button","",names[k]);tb[k].type="button";tb[k].className="irf-seg-b";tb[k].onclick=()=>show(k);tabs.append(tb[k])});body.classList.add("irf-fr");
   const addBtn=p=>{if(friends[p.uid]&&window.__tapRow)return el("span","color:#777;font-size:12px;flex:none","Friends ✓");const b=btn(friends[p.uid]?"Chat":requests[p.uid]?"Accept":"Add",async()=>{try{if(friends[p.uid]){s.close();openChat(p);return}const had=requests[p.uid];await sendRequest(p);b.textContent=had?"Friends ✓":"Sent ✓";b.disabled=true}catch(e){fail(e)}});return b};
   const prow=p=>{const r=personRow(p,addBtn(p));return friends[p.uid]&&window.__tapRow?window.__tapRow(r,p):r};
@@ -2357,9 +2357,9 @@ function friendsSheet(start){
     tab=k;const my=++seq;Object.keys(tb).forEach(x=>{tb[x].classList.toggle("on",x===k);tb[x].setAttribute("aria-selected",x===k?"true":"false")});const rq=Object.keys(requests).length;tb.req.textContent=names.req+(rq?" ("+rq+")":"");body.replaceChildren(note("Loading…"));
     try{
       if(k==="find"){
-        const inp=el("input",IN);inp.placeholder="Full email or phone number";const list=el("div","display:flex;flex-direction:column;gap:10px");
+        const inp=el("input",IN);inp.placeholder="Search name, email or number";const list=el("div","display:flex;flex-direction:column;gap:10px");
         if(!people)people=await (window.__dir?window.__dir.people():allPeople());if(my!==seq)return;
-        const draw=()=>{const q=inp.value.trim().toLowerCase();const a=people.filter(p=>!p.hidden&&(!q||(p.name+" "+p.username).toLowerCase().includes(q)));list.replaceChildren(note(a.length?a.length+" of your phone contacts are on IrfanTalk":"Only people from your phone contacts, or an exact email or number, are shown here."));a.slice(0,100).forEach(p=>list.append(prow(p)));if(!a.length)list.append(note(/[@\d]/.test(q)?"Press the Search button to look up this email or number.":"No contacts found yet. Tap the add-friend button at the top to choose contacts, or invite your friend."))};
+        const draw=()=>{const q=inp.value.trim().toLowerCase();if(window.__ff){const a=people.filter(p=>!p.hidden&&(!q||(p.name+" "+p.username).toLowerCase().includes(q)));list.replaceChildren(window.__ff.build({people:a,prow,q,msg,refresh:()=>{people=null;show("find")}}));return}const a=people.filter(p=>!p.hidden&&(!q||(p.name+" "+p.username).toLowerCase().includes(q)));list.replaceChildren(note(a.length?a.length+" of your phone contacts are on IrfanTalk":"Only people from your phone contacts, or an exact email or number, are shown here."));a.slice(0,100).forEach(p=>list.append(prow(p)));if(!a.length)list.append(note(/[@\d]/.test(q)?"Press the Search button to look up this email or number.":"No contacts found yet. Tap the add-friend button at the top to choose contacts, or invite your friend."))};
         const byEmail=async()=>{const q=inp.value.trim().toLowerCase();const digits=q.replace(/[^\d]/g,"");if(!q.includes("@")&&digits.length<7)return draw();try{let p=null;if(q.includes("@"))p=await findByEmail(q);else{const dial=(window.__region?window.__region.dial():"+91").replace("+","");const full=q[0]==="+"?digits:(digits.length>10||digits.slice(0,dial.length)===dial&&digits.length>10)?digits:dial+digits.replace(/^0+/,"");const uid=await val("phoneIndex/"+full);if(uid&&uid!==currentUser.uid)p=await getPerson(uid)}list.replaceChildren(p&&!blocked[p.uid]?prow(p):note("No IrfanTalk account found for this "+(q.includes("@")?"email":"number")+"."))}catch(e){fail(e)}};
         inp.oninput=draw;inp.onkeydown=e=>{if(e.key==="Enter")byEmail()};inp.className="irf-hsearch";inp.type="search";inp.enterKeyHint="search";inp.style.cssText="";const sw=el("label","");sw.className="irf-hsearch-wrap irf-fr-search";sw.innerHTML=window.__rowIconSvg?window.__rowIconSvg("search"):"";sw.append(inp);const go=el("button","");go.type="button";go.className="irf-fr-go";go.setAttribute("aria-label","Search");go.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';go.onclick=byEmail;sw.append(go);body.replaceChildren(sw,list);draw();
       }else{
@@ -2371,7 +2371,7 @@ function friendsSheet(start){
     }catch(e){if(my===seq)body.replaceChildren(note("Could not load: "+e.message+". Open Settings → Connection check."))}
   }
   s.box.append(tabs,body,msg);
-  if(window.__headMenu)window.__headMenu(s,()=>[["Invite a friend",()=>shareInvite(msg)],["Phone directory",()=>{if(window.__dir)window.__dir.page(()=>{people=null;show("find")})}]]);
+  if(window.__headMenu)window.__headMenu(s,()=>[["Invite a friend",()=>shareInvite(msg)],["Imported contacts",()=>{if(window.__dir)(window.__dir.manage||window.__dir.page)(()=>{people=null;show("find")})}]]);
   show(typeof start==="string"?start:Object.keys(requests).length?"req":"find");
 }
 async function handleInvite(){
@@ -2718,7 +2718,7 @@ window.__pages={profile:profileSheet,friends:friendsSheet,history:historyPage,bl
 window.__st={friends:()=>friends,blocked:()=>blocked,requests:()=>requests,sendRequest,accept,unfriend,allPeople,blockUser,caption,capOn:()=>Boolean(rec)};
 /* ---- Buttons ---- */
 const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
-bind("addContactBtn",()=>{if(window.__dir&&window.__dir.quick)window.__dir.quick(()=>friendsSheet("find"));else friendsSheet()});bind("quietModeBtn",quietSheet);bind("settingsBtn",settingsPage);bind("groupsNavBtn",groupsSheet);bind("chatNavBtn",messagesSheet);bind("callsNavBtn",historyPage);
+bind("addContactBtn",()=>friendsSheet("find"));bind("quietModeBtn",quietSheet);bind("settingsBtn",settingsPage);bind("groupsNavBtn",groupsSheet);bind("chatNavBtn",messagesSheet);bind("callsNavBtn",historyPage);
 bind("profileNavBtn",profileSheet);bind("myAvatar",profileSheet);bind("studioCloseBtn",()=>window.__closeControlStudio?.());
 bind("homeNavBtn",()=>{closeChat();document.body.classList.remove("show-search");$("userSearch").value="";window.scrollTo({top:0,behavior:"smooth"});loadUsers()});
 bind("refreshBtn",()=>loadUsers());
@@ -4733,19 +4733,22 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
   HK.chat = ((prev) => (s) => { if (prev) prev(s); s.box.append(toggleRow("Edit photos before sending", get("irfPhotoEdit") !== "0", (v) => put("irfPhotoEdit", v ? "1" : "0"), "Crop, draw or add text to a photo before it is sent")); })(HK.chat);
 
   /* ================= phone directory: contacts that are on IrfanTalk ================= */
-  const DK = () => "irfDir:" + mid0(), MK = () => "irfDirMatch:" + mid0();
+  const DK = () => "irfDir:" + mid0(), MK = () => "irfDirMatch:" + mid0(), HTK = () => "irfDirHit:" + mid0();
+  const ckey = (c) => (c.e || []).concat(c.t || []).join("|");
   const digitsOf = (t) => { let d = String(t || "").replace(/[^\d+]/g, ""); if (!d) return ""; if (d[0] === "+") return d.slice(1).replace(/\D/g, ""); d = d.replace(/\D/g, ""); if (d.slice(0, 2) === "00") return d.slice(2); const dial = window.__region.dial().replace("+", ""); if (d[0] === "0") return dial + d.slice(1); if (d.length === 10 && dial === "91") return "91" + d; return d.length > 10 || d.slice(0, dial.length) === dial ? d : dial + d; };
   const ekey = (e) => window.ek(e);
   async function matchContacts(list, prog) {
-    const found = jget(MK(), {}); const u = me(); let n = 0;
+    const found = jget(MK(), {}), hits = jget(HTK(), {}); const u = me(); let n = 0;
     const work = async (c) => {
       const keys = [];
       (c.e || []).forEach((m) => keys.push("emailIndex/" + ekey(m))); (c.t || []).forEach((t) => { const d = digitsOf(t); if (d.length >= 7) keys.push("phoneIndex/" + d); });
-      for (const k of keys) { try { const uid = (await db().ref(k).once("value")).val(); if (uid && typeof uid === "string" && uid !== u.uid) { let pn = ""; try { pn = (await db().ref("userDirectory/" + uid + "/name").once("value")).val() || ""; } catch (e) {} found[uid] = { n: c.n || "", p: pn, at: Date.now() }; break; } } catch (e) {} }
+      let hitUid = "", ok = 0;
+      for (const k of keys) { try { const uid = (await db().ref(k).once("value")).val(); ok++; if (uid === u.uid) { hitUid = "me"; break; } if (uid && typeof uid === "string") { let pn = ""; try { pn = (await db().ref("userDirectory/" + uid + "/name").once("value")).val() || ""; } catch (e) {} found[uid] = { n: c.n || "", p: pn, at: Date.now() }; hitUid = uid; break; } } catch (e) {} }
+      if (keys.length && (hitUid || ok)) hits[ckey(c)] = hitUid;   /* "" = checked and not on IrfanTalk */
       n++; if (prog && n % 5 === 0) prog(n, list.length);
     };
     for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i + 6).map(work));
-    jput(MK(), found); return found;
+    jput(MK(), found); jput(HTK(), hits); return found;
   }
   async function addContacts(list) { const cur = jget(DK(), []); const seen = new Set(cur.map((c) => (c.e || []).concat(c.t || []).join("|"))); list.forEach((c) => { const k = (c.e || []).concat(c.t || []).join("|"); if (k && !seen.has(k)) { seen.add(k); cur.push(c); } }); jput(DK(), cur.slice(-1500)); return cur; }
   function parseVcf(t) {
@@ -4771,7 +4774,15 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
       await Promise.all(Object.keys(m).map(async (uid) => { if (b[uid]) return; try { const d = (await db().ref("userDirectory/" + uid).once("value")).val() || {}; if (d.hidden === true) return; out.push({ uid, name: m[uid].n || d.name || m[uid].p || d.username || "IrfanTalk user", username: d.username || "", photo: d.photo || "", hidden: false }); } catch (e) {} }));
       return out.sort((x, y) => x.name.localeCompare(y.name));
     },
-    count: () => Object.keys(jget(MK(), {})).length
+    count: () => Object.keys(jget(MK(), {})).length,
+    /* for the Find friends page */
+    saved: () => jget(DK(), []),
+    hits: () => jget(HTK(), {}),
+    key: ckey,
+    run: async (list, prog) => { await addContacts(list); return matchContacts(list, prog); },
+    recheck: async (prog) => matchContacts(jget(DK(), []), prog),
+    parseVcf, parseLoose,
+    manage: (done) => P.directory(false, done)
   };
   P.directory = function (pickNow, done) {
     const s = sheet("Phone directory"); if (typeof done === "function") s.box.onclose = done; const box = el("div", "display:flex;flex-direction:column;gap:10px"); s.box.append(box);
@@ -4787,7 +4798,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
         btn("Paste numbers or emails", async () => { const t = (await window.__prompt("Paste phone numbers or emails, separated by commas or new lines")); if (t) run(parseLoose(t)); }, "background:#444"),
         btn("Refresh matches", async () => { if (!saved.length) return toast("Choose contacts first"); await run([], true); }, "background:#444"),
         info, heading(n + " contact(s) on IrfanTalk"), ...Object.keys(found).slice(0, 60).map((u) => menuRow(found[u].n || found[u].p || "IrfanTalk user", "Chat", async () => { try { const p = await window.getPerson(u, found[u].n || found[u].p); closeSheets(); openChat(p); } catch (e) { U.fail(e); } })),
-        saved.length ? btn("Remove imported contacts", async () => { if (!(await window.__confirm("Remove the imported contact list from this phone?"))) return; del(DK()); del(MK()); draw(); }, "background:#b00020") : E("div"));
+        saved.length ? btn("Remove imported contacts", async () => { if (!(await window.__confirm("Remove the imported contact list from this phone?"))) return; del(DK()); del(MK()); del(HTK()); draw(); }, "background:#b00020") : E("div"));
     };
     async function pick() {
       if (!(navigator.contacts && navigator.contacts.select)) return alert("This browser cannot open your contact list.\nUse Import contacts file or paste numbers instead.");
@@ -10341,7 +10352,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
   const mix = (h, t, k) => { const a = rgbOf(h), b = rgbOf(t); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
 
   const SEL = ".irf-bc-yes,#controlStudioPanel .control-ring button > i,button,[role=button],.hbtn,.avatar,.rav,.dial,.btn,.irf-hchip,.irf-fr-go,.irf-stepn,.irf-lk-btn,.irf-prof-save,#bottomToolbar,#composeMicBtn,#icAv,#chatAvatar,#myAvatar";
-  const ROUND_OK = "#bottomToolbar,.avatar,#icAv,#chatAvatar,#myAvatar,.rav,.dial";
+  const ROUND_OK = "#bottomToolbar,.avatar,#icAv,#chatAvatar,#myAvatar,.rav,.dial,.irf-ff-main";
   const SKIP = ".irf-sheet .page-body,.irf-sheet .page-body *,#irfTcCard *,#irfBcCard *,#irfProEd,#irfProEd *,.irf-nobc,.irf-nobc *";
   const dark = (s) => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ""); return !!m && +m[1] <= 60 && +m[2] <= 60 && +m[3] <= 60 && (m[4] == null || +m[4] >= 0.85); };
   const darkGrad = (s) => /gradient/.test(s || "") && !/url\(/.test(s) && (() => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return !!m && +m[1] <= 70 && +m[2] <= 70 && +m[3] <= 70; })();
@@ -10671,6 +10682,151 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   P.addEventListener("click", (e) => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   X.addEventListener("click", (e) => { e.preventDefault(); close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && state === "open") close(); });
+})();
+
+</script>
+<script id="irfFindfriends">
+/* Find friends page (add-friend button): no phone picker straight away.
+   Find people shows a card to choose contacts / import a .vcf / paste numbers, and an Invite card.
+   After choosing, the same tab lists who is on IrfanTalk (Add / Requested / Friends ✓) and who is not yet (Invite).
+   Choosing opens a short tip first (can be turned off), then Android's own contact screen. */
+(function () {
+  "use strict";
+  const D = () => window.__dir;
+  const E = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const say = (t) => { try { toast(t); } catch (e) {} };
+  const canPick = () => !!(navigator.contacts && navigator.contacts.select);
+  const link = () => { try { return inviteLink(); } catch (e) { return location.origin + location.pathname; } };
+
+  const st = document.createElement("style"); st.id = "irfFfCss";
+  st.textContent = `
+.irf-ff-card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:10px}
+.irf-ff-card h3{margin:0;font-size:16.5px;display:flex;align-items:center;gap:8px}
+.irf-ff-card p{margin:0;font-size:13px;color:#555;line-height:1.45}
+.irf-ff-main{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;text-align:center}
+.irf-ff-two{display:flex;gap:8px}
+.irf-ff-sec{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:999px;border:1.5px solid currentColor;font-weight:700;font-size:13px;cursor:pointer;color:#1a7f45}
+.irf-ff-card.irf-ff-inv{flex-direction:row;align-items:center;gap:12px}
+.irf-ff-inv .t{flex:1;min-width:0}.irf-ff-inv b{display:block;font-size:14.5px}.irf-ff-inv small{display:block;font-size:12.5px;color:#666}
+.irf-ff-pill{all:unset;box-sizing:border-box;flex:none;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer}
+.irf-ff-out{background:transparent!important;border:1.5px solid #1a7f45;color:#1a7f45!important;box-shadow:none!important;filter:none!important}
+.irf-ff-out::after{display:none!important}
+.irf-ff-h{display:flex;align-items:center;justify-content:space-between;margin:10px 4px 2px;font-size:12.5px;font-weight:800;letter-spacing:.5px;color:#666;text-transform:uppercase}
+.irf-ff-h button{all:unset;cursor:pointer;color:#1a7f45;font-weight:800;text-transform:none;letter-spacing:0;font-size:13.5px;padding:4px 2px}
+.irf-ff-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border-radius:14px}
+.irf-ff-row .av{width:42px;height:42px;border-radius:50%;background:#b9bec3;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.irf-ff-row .t{flex:1;min-width:0}.irf-ff-row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irf-ff-row small{display:block;font-size:12.5px;color:#777}
+.irf-ff-note{font-size:13px;color:#666;padding:4px}
+.irf-ff-lb{position:relative;z-index:2}
+.irf-ff-tip{position:fixed;inset:0;z-index:10200;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.irf-ff-tip>div{width:100%;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:irfFfUp .22s ease-out}
+@keyframes irfFfUp{from{transform:translateY(100%)}to{transform:none}}
+.irf-ff-tip h3{margin:0;font-size:18px}.irf-ff-tip p{margin:0;font-size:13.5px;color:#555}
+.irf-ff-step{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.irf-ff-step i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#1a7f45;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.irf-ff-tip label{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:#555;font-weight:700}
+.irf-ff-tip label input{width:18px;height:18px}
+.theme-dark .irf-ff-card,.theme-dark .irf-ff-row{background:#1b1f22}
+.theme-dark .irf-ff-card p,.theme-dark .irf-ff-inv small,.theme-dark .irf-ff-row small,.theme-dark .irf-ff-note,.theme-dark .irf-ff-h{color:#9aa3a9}
+.theme-dark .irf-ff-tip>div{background:#1b1f22;color:#eee}.theme-dark .irf-ff-tip p,.theme-dark .irf-ff-tip label{color:#aab2b8}
+.theme-dark .irf-ff-sec,.theme-dark .irf-ff-h button{color:#4fd08a}.theme-dark .irf-ff-out{border-color:#4fd08a;color:#4fd08a!important}`;
+  document.head.append(st);
+
+  /* a main (coloured) button uses the app's round-button look so Button colour applies to it */
+  const mainBtn = (txt, fn) => { const b = E("button", "irf-ff-main irf-bc-yes"); b.append(E("span", "irf-ff-lb", txt)); b.type = "button"; b.style.background = "#000"; b.style.color = "#fff"; b.onclick = fn; return b; };
+  const pill = (txt, fn, out) => { const b = E("button", "irf-ff-pill " + (out ? "irf-ff-out" : "irf-bc-yes")); b.append(E("span", "irf-ff-lb", txt)); b.type = "button"; if (!out) { b.style.background = "#000"; b.style.color = "#fff"; } b.onclick = fn; return b; };
+
+  /* ---------- choosing contacts ---------- */
+  async function check(list, after) {
+    if (!list || !list.length) return;
+    say("Checking " + list.length + " contact(s)…");
+    try { const f = await D().run(list); say(Object.keys(f).length + " of your contacts are on IrfanTalk"); } catch (e) { say("Could not check: " + e.message); }
+    after && after();
+  }
+  async function openPicker(after) {
+    if (!canPick()) { say("This browser cannot open your contact list. Use Import .vcf or Paste numbers."); return; }
+    let list; try { list = await navigator.contacts.select(["name", "email", "tel"], { multiple: true }); } catch (e) { return; }
+    await check((list || []).map((c) => ({ n: (c.name && c.name[0]) || "", e: c.email || [], t: c.tel || [] })), after);
+  }
+  function choose(after) {
+    if (!canPick()) return importVcf(after);
+    let off = false; try { off = localStorage.getItem("irfFfTip") === "1"; } catch (e) {}
+    if (off) return openPicker(after);
+    const w = E("div", "irf-ff-tip"), box = E("div"); w.append(box);
+    const step = (n, html) => { const r = E("div", "irf-ff-step"), i = E("i", "", n), t = E("div"); t.innerHTML = html; r.append(i, t); return r; };
+    const cb = E("input"); cb.type = "checkbox"; const lb = E("label"); lb.append(cb, document.createTextNode("Don't show this again"));
+    const close = () => w.remove();
+    box.append(E("h3", "", "Choose contacts"), E("p", "", "Your phone's contact list opens next."),
+      step("1", "Tap the names you want to check — you can tick many at once."),
+      step("2", "Tap <b>Done</b> at the top right."),
+      step("3", "We show who is on IrfanTalk right here."),
+      mainBtn("Open contacts", () => { try { if (cb.checked) localStorage.setItem("irfFfTip", "1"); } catch (e) {} close(); openPicker(after); }), lb);
+    w.onclick = (e) => { if (e.target === w) close(); };
+    document.body.append(w);
+    try { window.__btnColor && window.__btnColor.apply(); } catch (e) {}
+  }
+  function importVcf(after) {
+    const fi = E("input"); fi.type = "file"; fi.accept = ".vcf,text/vcard,text/x-vcard,text/plain,.csv"; fi.style.display = "none";
+    fi.onchange = async () => { const f = fi.files[0]; fi.remove(); if (!f) return; const t = await f.text(); await check(/BEGIN:VCARD/i.test(t) ? D().parseVcf(t) : D().parseLoose(t), after); };
+    document.body.append(fi); fi.click();
+  }
+  async function paste(after) {
+    let t = ""; try { t = (await window.__prompt("Paste phone numbers or emails, separated by commas or new lines")) || ""; } catch (e) {}
+    if (t.trim()) await check(D().parseLoose(t), after);
+  }
+  function invite(c, msg) {
+    const url = link(), text = "Join me on IrfanTalk: " + url;
+    const tel = c && (c.t || [])[0];
+    if (tel) { location.href = "sms:" + String(tel).replace(/[^\d+]/g, "") + "?body=" + encodeURIComponent(text); return; }
+    if (c && (c.e || [])[0]) { location.href = "mailto:" + c.e[0] + "?subject=IrfanTalk&body=" + encodeURIComponent(text); return; }
+    try { shareInvite(msg || E("div")); } catch (e) { if (navigator.share) navigator.share({ title: "IrfanTalk", text: "Join me on IrfanTalk", url }).catch(() => {}); }
+  }
+
+  /* ---------- the Find people tab ---------- */
+  function build(o) {
+    const f = document.createDocumentFragment(), q = (o.q || "").toLowerCase(), refresh = o.refresh;
+    const d = D(); const saved = d ? d.saved() : [], hits = d ? d.hits() : {};
+    let notOn = saved.filter((c) => hits[d.key(c)] === "");
+    if (q) notOn = notOn.filter((c) => ((c.n || "") + " " + (c.e || []).join(" ") + " " + (c.t || []).join(" ")).toLowerCase().includes(q));
+    const has = saved.length > 0;
+    const card = () => {
+      const c = E("div", "irf-ff-card");
+      c.append(E("h3", "", "📒 Friends from your contacts"), E("p", "", "Choose the contacts you want to check. We show who is already on IrfanTalk. Your contact list stays on your phone."),
+        mainBtn(canPick() ? "👥 Choose contacts" : "📄 Import contacts file (.vcf)", () => choose(refresh)));
+      const two = E("div", "irf-ff-two");
+      const b1 = E("button", "irf-ff-sec", "📄 Import .vcf"); b1.type = "button"; b1.onclick = () => importVcf(refresh);
+      const b2 = E("button", "irf-ff-sec", "📋 Paste numbers"); b2.type = "button"; b2.onclick = () => paste(refresh);
+      if (canPick()) two.append(b1); two.append(b2); c.append(two);
+      return c;
+    };
+    const invCard = () => {
+      const c = E("div", "irf-ff-card irf-ff-inv"), t = E("div", "t");
+      t.append(E("b", "", "Invite a friend"), E("small", "", "Send your IrfanTalk link on WhatsApp, SMS…"));
+      c.append(E("div", "", "💌"), t, pill("Invite", () => invite(null, o.msg))); c.firstChild.style.fontSize = "28px";
+      return c;
+    };
+    if (!has && !o.people.length && !q) { f.append(card(), invCard()); return wrap(f); }
+    if (o.people.length || !q) {
+      const h = E("div", "irf-ff-h"); h.append(E("span", "", "On IrfanTalk · " + o.people.length));
+      const more = E("button", "", "+ Choose more"); more.type = "button"; more.onclick = () => choose(refresh); h.append(more); f.append(h);
+      o.people.slice(0, 150).forEach((p) => f.append(o.prow(p)));
+      if (!o.people.length) f.append(E("div", "irf-ff-note", "None of the contacts you chose are on IrfanTalk yet. Invite them below."));
+    }
+    if (notOn.length) {
+      f.append(Object.assign(E("div", "irf-ff-h"), { textContent: "Not on IrfanTalk yet · " + notOn.length }));
+      notOn.slice(0, 150).forEach((c) => {
+        const r = E("div", "irf-ff-row"), av = E("div", "av", ((c.n || (c.t || [])[0] || "?").trim()[0] || "?").toUpperCase()), t = E("div", "t");
+        t.append(E("b", "", c.n || (c.t || [])[0] || (c.e || [])[0] || "Contact"), E("small", "", (c.t || [])[0] || (c.e || [])[0] || ""));
+        r.append(av, t, pill("Invite", () => invite(c, o.msg), true)); f.append(r);
+      });
+    }
+    if (q && !o.people.length && !notOn.length) f.append(E("div", "irf-ff-note", /[@\d]/.test(q) ? "Press → to look up this email or number." : "No one found with this name."));
+    if (!q) f.append(invCard());
+    return wrap(f);
+  }
+  function wrap(f) { const w = E("div"); w.style.cssText = "display:flex;flex-direction:column;gap:8px"; w.append(f); setTimeout(() => { try { window.__btnColor && window.__btnColor.apply(); } catch (e) {} }, 0); return w; }
+
+  window.__ff = { build, choose, invite };
 })();
 
 </script>
