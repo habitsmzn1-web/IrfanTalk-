@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612051525">
+<meta name="irf-version" content="3.1.0.2612051648">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1018,7 +1018,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -2371,7 +2371,7 @@ function friendsSheet(start){
     }catch(e){if(my===seq)body.replaceChildren(note("Could not load: "+e.message+". Open Settings → Connection check."))}
   }
   s.box.append(tabs,body,msg);
-  if(window.__headMenu)window.__headMenu(s,()=>[["Invite a friend",()=>shareInvite(msg)],["Imported contacts",()=>{if(window.__dir)(window.__dir.manage||window.__dir.page)(()=>{people=null;show("find")})}]]);
+  if(window.__headMenu)window.__headMenu(s,()=>[...(window.__ff?window.__ff.menu(()=>{people=null;show("find")}):[["Invite a friend",()=>shareInvite(msg)]])]);
   show(typeof start==="string"?start:Object.keys(requests).length?"req":"find");
 }
 async function handleInvite(){
@@ -4750,7 +4750,9 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i + 6).map(work));
     jput(MK(), found); jput(HTK(), hits); return found;
   }
-  async function addContacts(list) { const cur = jget(DK(), []); const seen = new Set(cur.map((c) => (c.e || []).concat(c.t || []).join("|"))); list.forEach((c) => { const k = (c.e || []).concat(c.t || []).join("|"); if (k && !seen.has(k)) { seen.add(k); cur.push(c); } }); jput(DK(), cur.slice(-1500)); return cur; }
+  /* the same person saved as "96259 10773" and "962-591-0773" is one contact: compare the last 10 digits / lower-case email */
+  const nkey = (c) => { const t = (c.t || []).map((x) => String(x).replace(/\D/g, "").slice(-10)).filter((x) => x.length >= 7); return t.length ? t.sort().join("|") : (c.e || []).map((x) => String(x).trim().toLowerCase()).sort().join("|"); };
+  async function addContacts(list) { const cur = jget(DK(), []); const seen = new Set(cur.map(nkey)); list.forEach((c) => { const k = nkey(c); if (k && !seen.has(k)) { seen.add(k); cur.push(c); } }); jput(DK(), cur.slice(-3000)); return cur; }
   function parseVcf(t) {
     const out = []; (t.match(/BEGIN:VCARD[\s\S]*?END:VCARD/gi) || []).forEach((v) => { const fn = (v.match(/^FN[^:]*:(.*)$/mi) || [])[1] || (v.match(/^N[^:]*:(.*)$/mi) || [])[1] || ""; out.push({ n: fn.replace(/;/g, " ").trim(), t: (v.match(/^TEL[^:]*:(.*)$/gmi) || []).map((x) => x.split(":").pop().trim()), e: (v.match(/^EMAIL[^:]*:(.*)$/gmi) || []).map((x) => x.split(":").pop().trim()) }); });
     return out;
@@ -4778,7 +4780,8 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     /* for the Find friends page */
     saved: () => jget(DK(), []),
     hits: () => jget(HTK(), {}),
-    key: ckey,
+    key: ckey, nkey,
+    clear: () => { del(DK()); del(MK()); del(HTK()); },
     run: async (list, prog) => { await addContacts(list); return matchContacts(list, prog); },
     recheck: async (prog) => matchContacts(jget(DK(), []), prog),
     parseVcf, parseLoose,
@@ -10712,12 +10715,27 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 .irf-ff-out{background:transparent!important;border:1.5px solid #1a7f45;color:#1a7f45!important;box-shadow:none!important;filter:none!important}
 .irf-ff-out::after{display:none!important}
 .irf-ff-h{display:flex;align-items:center;justify-content:space-between;margin:10px 4px 2px;font-size:12.5px;font-weight:800;letter-spacing:.5px;color:#666;text-transform:uppercase}
-.irf-ff-h button{all:unset;cursor:pointer;color:#1a7f45;font-weight:800;text-transform:none;letter-spacing:0;font-size:13.5px;padding:4px 2px}
+.irf-ff-h button{all:unset;cursor:pointer;color:var(--irf-ff,#1a7f45);font-weight:800;text-transform:none;letter-spacing:0;font-size:13.5px;padding:4px 2px}
 .irf-ff-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border-radius:14px}
 .irf-ff-row .av{width:42px;height:42px;border-radius:50%;background:#b9bec3;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 .irf-ff-row .t{flex:1;min-width:0}.irf-ff-row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irf-ff-row small{display:block;font-size:12.5px;color:#777}
 .irf-ff-note{font-size:13px;color:#666;padding:4px}
 .irf-ff-lb{position:relative;z-index:2}
+.irf-ff-wrap{display:flex;flex-direction:column;gap:6px;position:relative}
+.irf-ff-acts{display:flex;justify-content:space-around;margin:4px 0 6px}
+.irf-ff-act{all:unset;display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
+.irf-ff-act i{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.irf-ff-act i svg{position:relative;z-index:2}
+.irf-ff-L{margin:10px 6px 2px;font-size:14px;font-weight:900;color:var(--irf-ff,#1a7f45);scroll-margin-top:8px}
+.irf-ff-send{all:unset;box-sizing:border-box;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--irf-ff,#1a7f45);color:var(--irf-ff,#1a7f45);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.irf-ff-send svg{width:18px;height:18px}
+.irf-ff-more{text-align:center;font-size:12px;color:#999;padding:12px}
+.irf-ff-inlist{display:flex;flex-direction:column;gap:6px}
+.irf-ff-wrap.has-az{padding-right:18px}
+.irf-ff-az{position:fixed;right:1px;top:56%;transform:translateY(-50%);max-height:70vh;overflow:hidden;z-index:5;display:flex;flex-direction:column;padding:4px 0;border-radius:12px;background:rgba(255,255,255,.7);touch-action:none}
+.irf-ff-az button{all:unset;display:block;min-height:0!important;height:auto!important;margin:0!important;padding:1px 5px!important;font-size:10.5px!important;font-weight:800;line-height:1.3!important;text-align:center;color:var(--irf-ff,#1a7f45)!important;background:none!important;box-shadow:none!important;border:0!important;cursor:pointer}
+.theme-dark .irf-ff-az{background:rgba(20,24,27,.7)}.theme-dark .irf-ff-wrap:not([style*='--irf-ff']) .irf-ff-az button,.theme-dark .irf-ff-wrap:not([style*='--irf-ff']) .irf-ff-L{color:#4fd08a!important}.theme-dark .irf-ff-wrap:not([style*='--irf-ff']) .irf-ff-send{border-color:#4fd08a;color:#4fd08a}
+.irf-ff-empty{text-align:center;padding:10px 14px;line-height:1.5}
 .irf-ff-tip{position:fixed;inset:0;z-index:10200;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
 .irf-ff-tip>div{width:100%;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:irfFfUp .22s ease-out}
 @keyframes irfFfUp{from{transform:translateY(100%)}to{transform:none}}
@@ -10783,50 +10801,112 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   }
 
   /* ---------- the Find people tab ---------- */
-  function build(o) {
-    const f = document.createDocumentFragment(), q = (o.q || "").toLowerCase(), refresh = o.refresh;
-    const d = D(); const saved = d ? d.saved() : [], hits = d ? d.hits() : {};
-    let notOn = saved.filter((c) => hits[d.key(c)] === "");
-    if (q) notOn = notOn.filter((c) => ((c.n || "") + " " + (c.e || []).join(" ") + " " + (c.t || []).join(" ")).toLowerCase().includes(q));
-    const has = saved.length > 0;
-    const card = () => {
-      const c = E("div", "irf-ff-card");
-      c.append(E("h3", "", "📒 Friends from your contacts"), E("p", "", "Choose the contacts you want to check. We show who is already on IrfanTalk. Your contact list stays on your phone."),
-        mainBtn(canPick() ? "👥 Choose contacts" : "📄 Import contacts file (.vcf)", () => choose(refresh)));
-      const two = E("div", "irf-ff-two");
-      const b1 = E("button", "irf-ff-sec", "📄 Import .vcf"); b1.type = "button"; b1.onclick = () => importVcf(refresh);
-      const b2 = E("button", "irf-ff-sec", "📋 Paste numbers"); b2.type = "button"; b2.onclick = () => paste(refresh);
-      if (canPick()) two.append(b1); two.append(b2); c.append(two);
-      return c;
-    };
-    const invCard = () => {
-      const c = E("div", "irf-ff-card irf-ff-inv"), t = E("div", "t");
-      t.append(E("b", "", "Invite a friend"), E("small", "", "Send your IrfanTalk link on WhatsApp, SMS…"));
-      c.append(E("div", "", "💌"), t, pill("Invite", () => invite(null, o.msg))); c.firstChild.style.fontSize = "28px";
-      return c;
-    };
-    if (!has && !o.people.length && !q) { f.append(card(), invCard()); return wrap(f); }
-    if (o.people.length || !q) {
-      const h = E("div", "irf-ff-h"); h.append(E("span", "", "On IrfanTalk · " + o.people.length));
-      const more = E("button", "", "+ Choose more"); more.type = "button"; more.onclick = () => choose(refresh); h.append(more); f.append(h);
-      o.people.slice(0, 150).forEach((p) => f.append(o.prow(p)));
-      if (!o.people.length) f.append(E("div", "irf-ff-note", "None of the contacts you chose are on IrfanTalk yet. Invite them below."));
-    }
-    if (notOn.length) {
-      f.append(Object.assign(E("div", "irf-ff-h"), { textContent: "Not on IrfanTalk yet · " + notOn.length }));
-      notOn.slice(0, 150).forEach((c) => {
-        const r = E("div", "irf-ff-row"), av = E("div", "av", ((c.n || (c.t || [])[0] || "?").trim()[0] || "?").toUpperCase()), t = E("div", "t");
-        t.append(E("b", "", c.n || (c.t || [])[0] || (c.e || [])[0] || "Contact"), E("small", "", (c.t || [])[0] || (c.e || [])[0] || ""));
-        r.append(av, t, pill("Invite", () => invite(c, o.msg), true)); f.append(r);
-      });
-    }
-    if (q && !o.people.length && !notOn.length) f.append(E("div", "irf-ff-note", /[@\d]/.test(q) ? "Press → to look up this email or number." : "No one found with this name."));
-    if (!q) f.append(invCard());
-    return wrap(f);
+  const SV = { add: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M18 8v6M15 11h6"/>',
+    imp: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',
+    paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>' };
+  const svg = (k) => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SV[k] + "</svg>";
+  const sortMode = () => { try { return localStorage.getItem("irfFfSort") === "recent" ? "recent" : "az"; } catch (e) { return "az"; } };
+  const fmtTel = (t) => { const d = String(t || "").replace(/[^\d+]/g, ""); const m = d.match(/^\+?91(\d{10})$/) || (d.length === 10 ? [0, d] : null); return m ? "+91 " + m[1].slice(0, 5) + " " + m[1].slice(5) : String(t || ""); };
+  /* one row per person: same number in another format, or saved twice, shows once */
+  function inviteList(q) {
+    const d = D(); if (!d) return [];
+    const hits = d.hits(), seen = new Map();
+    d.saved().forEach((c, i) => {
+      const k = d.nkey ? d.nkey(c) : d.key(c); if (!k) return;
+      const h = hits[d.key(c)], o = seen.get(k);
+      if (o) { if (h !== undefined && h !== "") o.on = true; if (!o.n && c.n) o.n = c.n; o.i = i; return; }
+      seen.set(k, { n: (c.n || "").trim(), t: c.t || [], e: c.e || [], i, on: h !== undefined && h !== "", checked: h !== undefined });
+    });
+    let a = [...seen.values()].filter((c) => c.checked && !c.on);
+    if (q) a = a.filter((c) => (c.n + " " + c.e.join(" ") + " " + c.t.join(" ")).toLowerCase().includes(q) || (q.replace(/\D/g, "").length >= 3 && c.t.join(" ").replace(/\D/g, "").includes(q.replace(/\D/g, ""))));
+    if (sortMode() === "recent") a.sort((x, y) => y.i - x.i);
+    else a.sort((x, y) => { const lx = letter(x) === "#", ly = letter(y) === "#"; if (lx !== ly) return lx ? 1 : -1; return (x.n || "~").localeCompare(y.n || "~", undefined, { sensitivity: "base" }); });   /* names starting with a number or emoji go last (#) */
+    return a;
   }
-  function wrap(f) { const w = E("div"); w.style.cssText = "display:flex;flex-direction:column;gap:8px"; w.append(f); setTimeout(() => { try { window.__btnColor && window.__btnColor.apply(); } catch (e) {} }, 0); return w; }
-
-  window.__ff = { build, choose, invite };
+  const letter = (c) => { const ch = (c.n || "").trim().charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : "#"; };
+  function actions(refresh, msg) {
+    const r = E("div", "irf-ff-acts");
+    [["add", "Contacts", () => choose(refresh)], ["imp", "Import", () => importVcf(refresh)], ["paste", "Paste", () => paste(refresh)], ["share", "Invite", () => invite(null, msg)]].forEach(([ic, lb, fn]) => {
+      const b = E("button", "irf-ff-act"); b.type = "button"; b.setAttribute("aria-label", lb);
+      const i = E("i", "irf-bc-yes"); i.innerHTML = svg(ic); i.style.background = "#000"; i.style.color = "#fff";
+      b.append(i, E("span", "", lb)); b.onclick = fn; r.append(b);
+    });
+    return r;
+  }
+  function build(o) {
+    const q = (o.q || "").toLowerCase(), refresh = o.refresh, w = wrap();
+    const d = D(), total = d ? new Set(d.saved().map((c) => (d.nkey ? d.nkey(c) : d.key(c)))).size : 0;
+    setTimeout(() => { const inp = document.querySelector(".irf-sheet:last-of-type .irf-fr-search input") || [...document.querySelectorAll(".irf-fr-search input")].pop(); if (inp) inp.placeholder = total ? "Search " + total + " contacts, email or number" : "Search name, email or number"; }, 0);
+    if (!q) w.append(actions(refresh, o.msg));
+    if (!total && !o.people.length && !q) {
+      w.append(E("div", "irf-ff-note irf-ff-empty", canPick() ? "Tap Contacts to choose people from your phone, or Import a contacts file (.vcf). We show who is already on IrfanTalk — your contact list stays on your phone." : "Import a contacts file (.vcf) from your Contacts app, or Paste numbers. We show who is already on IrfanTalk — your contact list stays on your phone."));
+      return w;
+    }
+    if (o.people.length || !q) {
+      w.append(E("div", "irf-ff-h", "On IrfanTalk · " + o.people.length));
+      o.people.slice(0, 300).forEach((p) => w.append(o.prow(p)));
+      if (!o.people.length) w.append(E("div", "irf-ff-note", "None of your contacts are on IrfanTalk yet. Invite them below."));
+    }
+    const inv = inviteList(q);
+    if (inv.length) {
+      w.append(E("div", "irf-ff-h", "Invite to IrfanTalk · " + inv.length));
+      const box = E("div", "irf-ff-inlist"); w.append(box);
+      const az = !q && sortMode() === "az" && inv.length > 30;
+      let shown = 0, last = "";
+      const STEP = 80, heads = {};
+      const more = (upto) => {
+        const end = Math.min(inv.length, Math.max(shown + STEP, upto || 0));
+        const frag = document.createDocumentFragment();
+        for (; shown < end; shown++) {
+          const c = inv[shown];
+          if (az) { const L = letter(c); if (L !== last) { last = L; const h = E("div", "irf-ff-L", L); heads[L] = h; frag.append(h); } }
+          const r = E("div", "irf-ff-row"), av = E("div", "av", ((c.n || c.t[0] || "?").trim().charAt(0) || "?").toUpperCase()), t = E("div", "t");
+          t.append(E("b", "", c.n || fmtTel(c.t[0]) || c.e[0] || "Contact"), E("small", "", c.t[0] ? fmtTel(c.t[0]) : c.e[0] || ""));
+          const s = E("button", "irf-ff-send"); s.type = "button"; s.setAttribute("aria-label", "Invite " + (c.n || "")); s.innerHTML = svg("send"); s.onclick = () => invite(c, o.msg);
+          r.append(av, t, s); frag.append(r);
+        }
+        box.append(frag);
+        if (shown < inv.length) box.append(sentinel);
+      };
+      const sentinel = E("div", "irf-ff-more", "Loading more…");
+      const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { sentinel.remove(); more(); } }, { rootMargin: "600px" }) : null;
+      if (io) io.observe(sentinel);
+      more();
+      if (!io) { const b = E("button", "irf-ff-sec", "Show more"); b.onclick = () => { sentinel.remove(); more(); }; }
+      if (az) {
+        const letters = [...new Set(inv.map(letter))];
+        const ix = E("div", "irf-ff-az");
+        const go = (L) => { const k = inv.findIndex((c) => letter(c) === L); if (k < 0) return; if (k >= shown) { sentinel.remove(); more(k + 20); } const h = heads[L]; if (h) h.scrollIntoView({ block: "start" }); };
+        letters.forEach((L) => { const b = E("button", "", L); b.type = "button"; b.dataset.l = L; ix.append(b); });
+        const pick = (e) => { const p = e.touches ? e.touches[0] : e; const el = e.touches ? document.elementFromPoint(p.clientX, p.clientY) : e.target; if (el && el.dataset && el.dataset.l) go(el.dataset.l); };
+        ix.addEventListener("touchstart", (e) => { e.preventDefault(); pick(e); }, { passive: false });
+        ix.addEventListener("touchmove", (e) => { e.preventDefault(); pick(e); }, { passive: false });
+        ix.addEventListener("click", pick);
+        w.append(ix); w.classList.add("has-az");
+      }
+    }
+    if (q && !o.people.length && !inv.length) w.append(E("div", "irf-ff-note", /[@\d]/.test(q) ? "Press → to look up this email or number." : "No one found with this name."));
+    return w;
+  }
+  /* list accents follow the Button colour (black or very light colours fall back to green) */
+  function accent() {
+    let c = ""; try { c = getComputedStyle(document.documentElement).getPropertyValue("--irf-btn").trim(); } catch (e) {}
+    const m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return "";
+    const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    return l < 0.12 || l > 0.85 ? "" : c;
+  }
+  function wrap() { const w = E("div", "irf-ff-wrap"); const a = accent(); if (a) w.style.setProperty("--irf-ff", a); setTimeout(() => { try { window.__btnColor && window.__btnColor.apply(); } catch (e) {} }, 0); return w; }
+  /* ⋮ menu of the Find friends page */
+  function menu(refresh) {
+    return [
+      ["Refresh matches", async () => { const d = D(); if (!d || !d.saved().length) return say("Choose or import contacts first"); say("Checking " + d.saved().length + " contacts…"); try { const f = await d.recheck(); say(Object.keys(f).length + " of your contacts are on IrfanTalk"); } catch (e) { say("Could not check: " + e.message); } refresh(); }, { icon: "refresh" }],
+      ["Sort: " + (sortMode() === "az" ? "A–Z ✓ / Recent" : "A–Z / Recent ✓"), () => { try { localStorage.setItem("irfFfSort", sortMode() === "az" ? "recent" : "az"); } catch (e) {} refresh(); }, { icon: "list" }],
+      ["Remove imported contacts", async () => { const ok = window.__confirm ? await window.__confirm("Remove the imported contact list from this phone?") : (await window.__confirm("Remove the imported contact list from this phone?")); if (!ok) return; D() && D().clear(); say("Imported contacts removed"); refresh(); }, { icon: "trash", danger: true }]
+    ];
+  }
+  window.__ff = { build, choose, invite, menu };
 })();
 
 </script>
