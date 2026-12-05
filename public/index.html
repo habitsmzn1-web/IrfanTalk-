@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.1.0.2612051648">
+<meta name="irf-version" content="3.1.0.2612051731">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <title>IrfanTalk — Direct Chat</title>
@@ -1018,7 +1018,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/socket.io/socket.io.js"></script>
 
 <script>
-const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
+
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
 let currentUser = null, authMode = "login", otpSentFor = "", activeUser = null, chatRef = null, chatListener = null, allUsers = [];
@@ -4752,7 +4752,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
   }
   /* the same person saved as "96259 10773" and "962-591-0773" is one contact: compare the last 10 digits / lower-case email */
   const nkey = (c) => { const t = (c.t || []).map((x) => String(x).replace(/\D/g, "").slice(-10)).filter((x) => x.length >= 7); return t.length ? t.sort().join("|") : (c.e || []).map((x) => String(x).trim().toLowerCase()).sort().join("|"); };
-  async function addContacts(list) { const cur = jget(DK(), []); const seen = new Set(cur.map(nkey)); list.forEach((c) => { const k = nkey(c); if (k && !seen.has(k)) { seen.add(k); cur.push(c); } }); jput(DK(), cur.slice(-3000)); return cur; }
+  async function addContacts(list) { const cur = jget(DK(), []); const seen = new Set(cur.map(nkey)); let added = 0; list.forEach((c) => { const k = nkey(c); if (k && !seen.has(k)) { seen.add(k); cur.push(c); added++; } }); jput(DK(), cur.slice(-3000)); put("irfDirImp:" + mid0(), String(Date.now())); addContacts.added = added; return cur; }
   function parseVcf(t) {
     const out = []; (t.match(/BEGIN:VCARD[\s\S]*?END:VCARD/gi) || []).forEach((v) => { const fn = (v.match(/^FN[^:]*:(.*)$/mi) || [])[1] || (v.match(/^N[^:]*:(.*)$/mi) || [])[1] || ""; out.push({ n: fn.replace(/;/g, " ").trim(), t: (v.match(/^TEL[^:]*:(.*)$/gmi) || []).map((x) => x.split(":").pop().trim()), e: (v.match(/^EMAIL[^:]*:(.*)$/gmi) || []).map((x) => x.split(":").pop().trim()) }); });
     return out;
@@ -4782,7 +4782,8 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     hits: () => jget(HTK(), {}),
     key: ckey, nkey,
     clear: () => { del(DK()); del(MK()); del(HTK()); },
-    run: async (list, prog) => { await addContacts(list); return matchContacts(list, prog); },
+    run: async (list, prog) => { await addContacts(list); const f = await matchContacts(list, prog); f.__added = addContacts.added; return f; },
+    importedAt: () => +get("irfDirImp:" + mid0()) || 0,
     recheck: async (prog) => matchContacts(jget(DK(), []), prog),
     parseVcf, parseLoose,
     manage: (done) => P.directory(false, done)
@@ -4816,8 +4817,18 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     draw(); if (pickNow) setTimeout(pick, 250);
     window.__dirRun = run;
   };
-  /* rerun matches once a day */
-  setTimeout(() => { try { if (jget(DK(), []).length && Date.now() - (+get("irfDirAt:" + mid0()) || 0) > 86400000) { put("irfDirAt:" + mid0(), String(Date.now())); matchContacts(jget(DK(), []).slice(0, 400)); } } catch (e) {} }, 15000);
+  /* keep matches fresh by itself: every 6 hours (when the app is opened) all imported contacts are checked again,
+     so a contact who joins IrfanTalk later moves to "On IrfanTalk" without importing the file again */
+  async function autoRecheck(force) {
+    try {
+      const all = jget(DK(), []); if (!all.length) return;
+      const k = "irfDirAt:" + mid0(); if (!force && Date.now() - (+get(k) || 0) < 6 * 3600000) return; put(k, String(Date.now()));
+      const before = Object.keys(jget(MK(), {})).length, f = await matchContacts(all), n = Object.keys(f).length - before;
+      if (n > 0) { toast(n + " of your contacts joined IrfanTalk"); window.dispatchEvent(new Event("irf-dir-changed")); }
+    } catch (e) {}
+  }
+  setTimeout(() => autoRecheck(), 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => autoRecheck(), 4000); });
 
   /* ================= Status (24 hours) ================= */
   const DAY = 86400000;
@@ -10721,6 +10732,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 .irf-ff-row .t{flex:1;min-width:0}.irf-ff-row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irf-ff-row small{display:block;font-size:12.5px;color:#777}
 .irf-ff-note{font-size:13px;color:#666;padding:4px}
 .irf-ff-lb{position:relative;z-index:2}
+.irf-ff-remind{all:unset;box-sizing:border-box;display:block;font-size:12.5px;line-height:1.4;padding:10px 12px;border-radius:12px;background:rgba(31,91,216,.08);color:inherit;cursor:pointer}
 .irf-ff-wrap{display:flex;flex-direction:column;gap:6px;position:relative}
 .irf-ff-acts{display:flex;justify-content:space-around;margin:4px 0 6px}
 .irf-ff-act{all:unset;display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
@@ -10758,7 +10770,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   async function check(list, after) {
     if (!list || !list.length) return;
     say("Checking " + list.length + " contact(s)…");
-    try { const f = await D().run(list); say(Object.keys(f).length + " of your contacts are on IrfanTalk"); } catch (e) { say("Could not check: " + e.message); }
+    try { const f = await D().run(list); const a = f.__added; delete f.__added; say((a != null ? (a ? a + " new contact(s) added · " : "No new contacts — all were already here · ") : "") + Object.keys(f).length + " on IrfanTalk"); } catch (e) { say("Could not check: " + e.message); }
     after && after();
   }
   async function openPicker(after) {
@@ -10828,7 +10840,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   const letter = (c) => { const ch = (c.n || "").trim().charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : "#"; };
   function actions(refresh, msg) {
     const r = E("div", "irf-ff-acts");
-    [["add", "Contacts", () => choose(refresh)], ["imp", "Import", () => importVcf(refresh)], ["paste", "Paste", () => paste(refresh)], ["share", "Invite", () => invite(null, msg)]].forEach(([ic, lb, fn]) => {
+    [["imp", "Import", () => importVcf(refresh)], ["share", "Invite", () => invite(null, msg)]].forEach(([ic, lb, fn]) => {
       const b = E("button", "irf-ff-act"); b.type = "button"; b.setAttribute("aria-label", lb);
       const i = E("i", "irf-bc-yes"); i.innerHTML = svg(ic); i.style.background = "#000"; i.style.color = "#fff";
       b.append(i, E("span", "", lb)); b.onclick = fn; r.append(b);
@@ -10841,9 +10853,13 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     setTimeout(() => { const inp = document.querySelector(".irf-sheet:last-of-type .irf-fr-search input") || [...document.querySelectorAll(".irf-fr-search input")].pop(); if (inp) inp.placeholder = total ? "Search " + total + " contacts, email or number" : "Search name, email or number"; }, 0);
     if (!q) w.append(actions(refresh, o.msg));
     if (!total && !o.people.length && !q) {
-      w.append(E("div", "irf-ff-note irf-ff-empty", canPick() ? "Tap Contacts to choose people from your phone, or Import a contacts file (.vcf). We show who is already on IrfanTalk — your contact list stays on your phone." : "Import a contacts file (.vcf) from your Contacts app, or Paste numbers. We show who is already on IrfanTalk — your contact list stays on your phone."));
+      w.append(E("div", "irf-ff-note irf-ff-empty", "Import a contacts file (.vcf) from your Contacts app. We show who is already on IrfanTalk — your contact list stays on your phone."));
       return w;
     }
+    if (!q && total && d.importedAt && d.importedAt() && Date.now() - d.importedAt() > 30 * 86400000) {
+      const r = E("button", "irf-ff-remind", "Saved new numbers in your phone? Tap to import your contacts file again — only new ones are added."); r.type = "button"; r.onclick = () => importVcf(refresh); w.append(r);
+    }
+    if (!w.__irfLive) { w.__irfLive = 1; const h = () => { if (w.isConnected) refresh(); else window.removeEventListener("irf-dir-changed", h); }; window.addEventListener("irf-dir-changed", h); }
     if (o.people.length || !q) {
       w.append(E("div", "irf-ff-h", "On IrfanTalk · " + o.people.length));
       o.people.slice(0, 300).forEach((p) => w.append(o.prow(p)));
