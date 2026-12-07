@@ -1022,7 +1022,7 @@ body.show-search #usersView .search{display:flex}
 <script src="/firebase-config.js"></script>
 
 <script>
-
+const firebaseConfig={apiKey:"AIzaSyAs-r9cPPBpxjswAcAel5WvFQnlU-07XiE",authDomain:"irfantalk.firebaseapp.com",databaseURL:"https://irfantalk-default-rtdb.firebaseio.com",projectId:"irfantalk",storageBucket:"irfantalk.firebasestorage.app",storageBucket:"irfantalk.firebasestorage.app",appId:"1:218169866517:web:447670dc6a565e1e7b511c"};
 if (typeof firebaseConfig === "undefined") { const m = document.createElement("div"); m.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;z-index:2147483647;background:#e5484d;color:#fff;font:600 13px system-ui,sans-serif;padding:12px;border-radius:10px"; m.textContent = "Firebase setting nahi mili: GitHub mein public/firebase-config.js file check karo."; (document.body || document.documentElement).appendChild(m); }
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database();
