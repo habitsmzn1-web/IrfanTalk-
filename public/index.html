@@ -5594,8 +5594,8 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
       fg.addEventListener("pointerdown", (e) => { if (cb.contains(e.target)) return; down = true; sx = e.clientX; sy = e.clientY; dx = 0; drag = false; lp = false; fg.style.transition = "none"; clearTimeout(t); t = setTimeout(() => { if (!drag && down) { lp = true; selMode = true; g.items.forEach((x) => sel.add(x.id)); draw(); if (navigator.vibrate) navigator.vibrate(20); } }, 520); });
       fg.addEventListener("pointermove", (e) => {
         if (!down || selMode) return; const mx = e.clientX - sx, my = e.clientY - sy;
-        if (!drag) { if (Math.abs(my) > 10) { clearTimeout(t); down = false; return; } if (Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4) { drag = true; clearTimeout(t); try { fg.setPointerCapture(e.pointerId); } catch (_) {} } else return; }
-        dx = mx; fg.style.transform = "translateX(" + dx + "px)"; bgL.style.opacity = dx > 0 ? Math.min(1, dx / 90) : 0; bgR.style.opacity = dx < 0 ? Math.min(1, -dx / 90) : 0;
+        /* swipe-to-call-back / swipe-to-delete disabled: any real move just cancels the press */
+        if (Math.abs(mx) > 10 || Math.abs(my) > 10) { clearTimeout(t); down = false; }
       });
       const end = () => { clearTimeout(t); if (!down) return; down = false; fg.style.transition = "transform .18s ease"; if (drag) { const d = dx; fg.style.transform = ""; bgL.style.opacity = bgR.style.opacity = 0; drag = false; if (d > 90) callBack(g); else if (d < -90) remove([g]); } };
       fg.addEventListener("pointerup", end); fg.addEventListener("pointercancel", () => { clearTimeout(t); down = false; drag = false; fg.style.transform = ""; bgL.style.opacity = bgR.style.opacity = 0; });
@@ -11424,23 +11424,22 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     el.addEventListener('transitionend',fin,{once:true}); setTimeout(fin,320);
   }
 
+  var navToken=0;
   function tapGo(idx){
     idx=Math.max(0,Math.min(TABS.length-1,idx));
     try{document.querySelectorAll('.irf-ff-tip').forEach(function(x){x.remove();});}catch(e){}
-    setActive(idx);
-    if(idx===0){ cur=0; busy=true; closeAll(); setTimeout(function(){closeAll();busy=false;},260); return; }
-    if(idx===cur && sections().length){ return; }
-    var before=sections(), fwd=idx>cur; cur=idx; busy=true;
+    var my=++navToken;
+    if(idx===0){ cur=0; setActive(0); closeAll(); return; }   // Home is the destination
+    var before=sections();                                     // screens open right now
     var btn=document.getElementById(TABS[idx][1]);
-    if(!btn){ busy=false; return; }
-    try{ btn.click(); }catch(e){}
+    cur=idx; setActive(idx);
+    if(!btn){ closeAll(); return; }
+    try{ btn.click(); }catch(e){}   // open the target FIRST — it instantly covers home (no flash)
     setTimeout(function(){
-      var now=sections(), nw=null;
-      for(var k=0;k<now.length;k++){ if(before.indexOf(now[k])===-1){ nw=now[k]; break; } }
-      if(nw){ tagSection(nw); slideIn(nw, fwd); }
-      before.forEach(closeSection);          // close whatever was open before (incl. Reels)
-      setTimeout(function(){busy=false;},260);
-    },20);
+      if(my!==navToken) return;     // a newer tap superseded this one
+      before.forEach(closeSection); // now close the previous screens, underneath the new one
+      var now=sections(); if(now.length){ try{ tagSection(now[now.length-1]); }catch(e){} }
+    },50);
   }
 
   function build(){
@@ -11947,26 +11946,6 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 })();
 
 </script>
-<script id="irfCsHeaderBtn">
-/* Control Studio button got hidden with the old bottom toolbar — expose it in the top header */
-(function(){
-  "use strict";
-  function boot(){
-    try{
-      var settings=document.getElementById("settingsBtn");
-      if(!settings || document.getElementById("csHeaderBtn")) return;
-      if(!document.getElementById("controlStudioBtn")) return;
-      var b=document.createElement("button");
-      b.id="csHeaderBtn"; b.type="button"; b.className="hbtn"; b.title="Control Studio"; b.setAttribute("aria-label","Control Studio");
-      b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
-      b.onclick=function(){ var o=document.getElementById("controlStudioBtn"); if(o){ try{ o.click(); }catch(e){} } };
-      settings.parentNode.insertBefore(b, settings);   // place just before the Settings gear
-    }catch(e){}
-  }
-  if(document.readyState!=="loading") boot(); else document.addEventListener("DOMContentLoaded", boot);
-  setInterval(function(){ try{ if(!document.getElementById("csHeaderBtn")) boot(); }catch(e){} }, 1500);
-})();
-</script>
 <script id="irfHomeBgLongPress">
 /* Easy way to reach Home background: long-press the empty home background */
 (function(){
@@ -11997,6 +11976,21 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   document.addEventListener("pointermove", function(e){ if(tm && (Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)) cancel(); }, true);
   document.addEventListener("pointerup", cancel, true);
   document.addEventListener("pointercancel", cancel, true);
+})();
+</script>
+<script id="irfCsFloat">
+/* Control Studio is a floating button that was declared inside the (now hidden) bottom toolbar.
+   Move it onto <body> so the original floating FAB shows again. */
+(function(){
+  "use strict";
+  function boot(){
+    try{
+      var b=document.getElementById("controlStudioBtn");
+      if(b && b.parentNode && b.parentNode.id==="bottomToolbar"){ document.body.appendChild(b); }
+    }catch(e){}
+  }
+  if(document.readyState!=="loading") boot(); else document.addEventListener("DOMContentLoaded", boot);
+  setInterval(boot, 1500);
 })();
 </script>
 </body>
