@@ -11354,26 +11354,21 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 </script>
 
 <style>
-/* hide old home dock + keep room for the fixed tab bar */
 #bottomToolbar{display:none!important}
 #appShell.shell{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
 .irf-sheet .page-body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
-
 #irfTabBar{position:fixed;left:0;right:0;bottom:0;z-index:10800;display:none;
   justify-content:space-around;align-items:flex-end;gap:2px;
   background:#171d24;border-top:1px solid rgba(255,255,255,.08);
-  padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px));
-  box-shadow:0 -6px 24px #0007}
+  padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px #0007}
 #irfTabBar.on{display:flex}
 #irfTabBar .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
   background:none;border:0;color:#9aa4b4;font-size:11px;line-height:1;cursor:pointer;
   padding:3px 0;transition:color .15s;-webkit-tap-highlight-color:transparent}
 #irfTabBar .tb svg{width:24px;height:24px;display:block}
 #irfTabBar .tb.active{color:var(--accent,#7c4dff)}
-
-/* drag-pager helpers (applied to .irf-sheet while sliding) */
 .irf-sheet.irf-drag{transition:none!important;will-change:transform}
-.irf-sheet.irf-snap{transition:transform .26s cubic-bezier(.25,.8,.3,1)!important}
+.irf-sheet.irf-snap{transition:transform .25s cubic-bezier(.25,.8,.3,1)!important}
 </style>
 <script id="irfTabsNav">
 (function(){
@@ -11387,7 +11382,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     ["Groups","groupsNavBtn",ic('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17.5" cy="8.5" r="2.3"/><path d="M15.5 13.2c2.4.3 4.5 1.9 4.5 4.3"/>')],
     ["Reels","reelsNavBtn",  ic('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>')]
   ];
-  var cur=0, bar=null, tabsEl=[];
+  var cur=0, bar=null, tabsEl=[], busy=false;
 
   function sheets(){return Array.prototype.slice.call(document.querySelectorAll('.irf-sheet'));}
   function topSheet(){var s=sheets();return s.length?s[s.length-1]:null;}
@@ -11396,103 +11391,44 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   function closeSheet(s){ if(!s)return; try{ s.__close?s.__close():s.remove(); }catch(e){ try{s.remove();}catch(e2){} } }
   function clearT(s){ if(!s)return; s.classList.remove('irf-drag','irf-snap'); s.style.transform=''; }
 
-  /* ---------- hard reset: never leave anything mid-slide ---------- */
-  function resetAll(){ sheets().forEach(clearT); }
+  /* close EVERY open section — the hard guarantee that Home always works */
+  function nukeAll(){ sheets().forEach(function(s){ closeSheet(s); }); }
 
-  /* ---------- TAP navigation (animated slide) ---------- */
+  function slideIn(el, fwd){
+    if(!el)return;
+    el.classList.add('irf-drag'); el.style.transform='translateX('+(fwd?'100%':'-100%')+')';
+    void el.offsetWidth;
+    el.classList.remove('irf-drag'); el.classList.add('irf-snap'); el.style.transform='translateX(0)';
+    var done=false; function fin(){if(done)return;done=true;clearT(el);}
+    el.addEventListener('transitionend',fin,{once:true}); setTimeout(fin,320);
+  }
+
   function tapGo(idx){
     idx=Math.max(0,Math.min(TABS.length-1,idx));
-    if(idx===cur) return;
-    var fwd=idx>cur;
-    var olds=sheets();
-    cur=idx; setActive(idx);
-    if(idx===0){ // home: slide current section off, reveal home
-      var top=olds[olds.length-1]||null;
-      olds.forEach(function(s){ if(s!==top) closeSheet(s); });
-      slideOff(top, true);
+    setActive(idx);
+    if(idx===0){                                   // HOME — always clear everything
+      cur=0; busy=true;
+      var ss=sheets(), top=ss.length?ss[ss.length-1]:null;
+      ss.forEach(function(s){ if(s!==top) closeSheet(s); });
+      if(top){
+        clearT(top); top.classList.add('irf-snap'); top.style.transform='translateX(100%)';
+        var done=false; function fin(){ if(done)return; done=true; closeSheet(top); nukeAll(); }
+        top.addEventListener('transitionend',fin,{once:true}); setTimeout(fin,300);
+      } else { nukeAll(); }
+      setTimeout(function(){busy=false;},300);
       return;
     }
+    if(idx===cur && sheets().length){ return; }     // already on this section
+    var olds=sheets(), fwd=idx>cur; cur=idx; busy=true;
     var btn=document.getElementById(TABS[idx][1]);
-    if(!btn) return;
+    if(!btn){ busy=false; return; }
     try{ btn.click(); }catch(e){}
     setTimeout(function(){
       var nw=topSheet();
-      if(nw && olds.indexOf(nw)===-1){
-        nw.classList.add('irf-drag'); nw.style.transform='translateX('+(fwd?'':'-')+'100%)';
-        void nw.offsetWidth;
-        nw.classList.remove('irf-drag'); nw.classList.add('irf-snap'); nw.style.transform='translateX(0)';
-        settleCleanup(nw);
-      }
-      olds.forEach(function(s){ slideOff(s, true, fwd); });
+      if(nw && olds.indexOf(nw)===-1){ slideIn(nw, fwd); }
+      olds.forEach(function(s){ closeSheet(s); });
+      setTimeout(function(){busy=false;},280);
     },20);
-  }
-  function slideOff(s, removeIt, fwd){
-    if(!s){return;}
-    s.classList.remove('irf-drag'); s.classList.add('irf-snap');
-    s.style.transform='translateX('+((fwd===false)?'100%':(fwd===true?'-100%':'100%'))+')';
-    var done=false;
-    function fin(){ if(done)return; done=true; if(removeIt) closeSheet(s); else clearT(s); }
-    s.addEventListener('transitionend',fin,{once:true}); setTimeout(fin,340);
-  }
-  function settleCleanup(s){
-    if(!s)return; var done=false;
-    function fin(){ if(done)return; done=true; clearT(s); }
-    s.addEventListener('transitionend',fin,{once:true}); setTimeout(fin,340);
-  }
-
-  /* ---------- FINGER-DRAG pager (sheets only; Home is static base) ---------- */
-  var ds=null; // drag session
-  function curSheet(){ return cur===0?null:topSheet(); }
-
-  function beginDrag(dir){
-    // dir: -1 => towards higher index (swipe left), +1 => towards lower index (swipe right)
-    var target = dir<0 ? cur+1 : cur-1;
-    if(target<0 || target>TABS.length-1) return null;
-    var cs = curSheet();
-    var ts = null;
-    if(target!==0){
-      var btn=document.getElementById(TABS[target][1]);
-      if(!btn) return null;
-      var pre=sheets();
-      try{ btn.click(); }catch(e){ return null; }
-      ts=topSheet();
-      if(!ts || pre.indexOf(ts)!==-1) return null; // failed to open a new one
-      ts.classList.add('irf-drag');
-      ts.style.transform='translateX('+(dir<0?'100%':'-100%')+')';
-    }
-    if(cs) cs.classList.add('irf-drag');
-    return {dir:dir, target:target, cs:cs, ts:ts, w:vw()};
-  }
-  function moveDrag(dx){
-    if(!ds) return;
-    if(ds.cs) ds.cs.style.transform='translateX('+dx+'px)';
-    if(ds.ts){
-      var base = ds.dir<0 ? ds.w : -ds.w;
-      ds.ts.style.transform='translateX('+(base+dx)+'px)';
-    }
-  }
-  function endDrag(dx){
-    if(!ds) return;
-    var sess=ds; ds=null;
-    var pass = Math.abs(dx) > sess.w*0.22;
-    var goingBack = (dx>0); // revert direction check handled below
-    if(pass){
-      // settle to target
-      if(sess.cs){ sess.cs.classList.remove('irf-drag'); sess.cs.classList.add('irf-snap');
-        sess.cs.style.transform='translateX('+(sess.dir<0?-sess.w:sess.w)+'px)'; }
-      if(sess.ts){ sess.ts.classList.remove('irf-drag'); sess.ts.classList.add('irf-snap');
-        sess.ts.style.transform='translateX(0)'; }
-      var csEl=sess.cs;
-      setTimeout(function(){ closeSheet(csEl); clearT(sess.ts); },280);
-      cur=sess.target; setActive(cur);
-    } else {
-      // revert
-      if(sess.cs){ sess.cs.classList.remove('irf-drag'); sess.cs.classList.add('irf-snap'); sess.cs.style.transform='translateX(0)';
-        settleCleanup(sess.cs); }
-      if(sess.ts){ sess.ts.classList.remove('irf-drag'); sess.ts.classList.add('irf-snap');
-        sess.ts.style.transform='translateX('+(sess.dir<0?sess.w:-sess.w)+'px)';
-        var tsEl=sess.ts; setTimeout(function(){ closeSheet(tsEl); },280); }
-    }
   }
 
   function build(){
@@ -11501,7 +11437,9 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     TABS.forEach(function(t,i){
       var b=document.createElement('button');b.type='button';b.className='tb';b.setAttribute('aria-label',t[0]);
       b.innerHTML=t[2]+'<span>'+t[0]+'</span>';
-      b.addEventListener('click',function(ev){ev.preventDefault(); try{tapGo(i);}catch(e){resetAll();} });
+      b.addEventListener('click',function(ev){ ev.preventDefault();
+        try{ tapGo(i); }catch(e){ try{ if(i===0) nukeAll(); setActive(cur); }catch(e2){} }
+      });
       bar.appendChild(b);tabsEl.push(b);
     });
     document.body.appendChild(bar);
@@ -11518,15 +11456,15 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     bar.classList.toggle('on', navOK());
     var old=document.getElementById('bottomToolbar');
     if(old && old.style.display!=='none'){ old.style.setProperty('display','none','important'); }
-    if(navOK() && cur!==0 && !ds && sheets().length===0){ cur=0; setActive(0); }
+    if(navOK() && !busy && sheets().length===0 && cur!==0){ cur=0; setActive(0); }  // keep highlight honest
   }
 
-  /* ---------- touch wiring ---------- */
-  var x0=0,y0=0,t0=0,active=false,decided=false,horiz=false;
+  /* ---- finger response: current page follows the finger, then snaps to next ---- */
+  var x0=0,y0=0,active=false,decided=false,horiz=false,cs=null;
   addEventListener('touchstart',function(e){
-    active=false;decided=false;horiz=false;
-    if(e.touches.length!==1||!navOK())return;
-    var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();active=true;
+    active=false;decided=false;horiz=false;cs=null;
+    if(e.touches.length!==1||!navOK()||busy)return;
+    var t=e.touches[0];x0=t.clientX;y0=t.clientY;active=true;
   },{passive:true});
   addEventListener('touchmove',function(e){
     if(!active)return;
@@ -11534,16 +11472,34 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     if(!decided){
       if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
       decided=true; horiz=Math.abs(dx)>Math.abs(dy)*1.3;
-      if(horiz){ try{ ds=beginDrag(dx<0?-1:1); }catch(err){ ds=null; resetAll(); } if(!ds){horiz=false;} }
+      if(horiz){ cs=topSheet(); if(cs) cs.classList.add('irf-drag'); }
     }
-    if(horiz&&ds){ if(e.cancelable)e.preventDefault(); moveDrag(dx); }
+    if(horiz){
+      if(e.cancelable)e.preventDefault();
+      if(cs){
+        var atEdge = (dx<0 && cur===TABS.length-1) || (dx>0 && cur===0);
+        var p = atEdge ? dx*0.3 : dx;               // rubber band at ends
+        cs.style.transform='translateX('+p+'px)';
+      }
+    }
   },{passive:false});
-  function finishTouch(e){
+  function finish(e){
     if(!active)return; active=false;
-    if(horiz&&ds){ var t=e.changedTouches[0]; try{ endDrag(t.clientX-x0); }catch(err){ ds=null; resetAll(); } }
+    if(!horiz)return;
+    var t=e.changedTouches[0],dx=t.clientX-x0,w=vw();
+    var target = dx<0 ? cur+1 : cur-1;
+    target=Math.max(0,Math.min(TABS.length-1,target));
+    if(Math.abs(dx)>w*0.20 && target!==cur){
+      if(cs){ clearT(cs); }                          // tapGo handles the clean transition
+      try{ tapGo(target); }catch(err){ if(target===0) nukeAll(); }
+    } else {
+      if(cs){ cs.classList.remove('irf-drag'); cs.classList.add('irf-snap'); cs.style.transform='translateX(0)';
+        var e2=cs; setTimeout(function(){clearT(e2);},300); }
+    }
+    cs=null;
   }
-  addEventListener('touchend',finishTouch,{passive:true});
-  addEventListener('touchcancel',function(e){ if(ds){ds=null;} resetAll(); active=false; },{passive:true});
+  addEventListener('touchend',finish,{passive:true});
+  addEventListener('touchcancel',function(){ if(cs){clearT(cs);cs=null;} active=false; },{passive:true});
 
   function boot(){ build(); syncBar(); setInterval(syncBar,500); }
   if(document.readyState!=='loading')boot();
