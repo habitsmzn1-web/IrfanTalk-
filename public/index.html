@@ -2356,7 +2356,7 @@ function friendsSheet(start){
   let tab="",seq=0,people=null;
   const names={find:"Find people",mine:"Contacts",req:"Requests"};const tb={};
   tabs.className="irf-seg";Object.keys(names).forEach(k=>{tb[k]=el("button","",names[k]);tb[k].type="button";tb[k].className="irf-seg-b";tb[k].onclick=()=>show(k);tabs.append(tb[k])});body.classList.add("irf-fr");
-  const addBtn=p=>{if(friends[p.uid]&&window.__tapRow)return el("span","color:#777;font-size:12px;flex:none","Friends ✓");const b=btn(friends[p.uid]?"Chat":requests[p.uid]?"Accept":"Add",async()=>{try{if(friends[p.uid]){s.close();openChat(p);return}const had=requests[p.uid];await sendRequest(p);b.textContent=had?"Friends ✓":"Sent ✓";b.disabled=true}catch(e){fail(e)}});return b};
+  const addBtn=p=>{const b=btn("Chat",async()=>{try{if(!friends[p.uid]){try{await sendRequest(p);}catch(e){}}s.close();openChat(p);}catch(e){fail(e)}});return b};
   const prow=p=>{const r=personRow(p,addBtn(p));return friends[p.uid]&&window.__tapRow?window.__tapRow(r,p):r};
   async function show(k){
     tab=k;const my=++seq;Object.keys(tb).forEach(x=>{tb[x].classList.toggle("on",x===k);tb[x].setAttribute("aria-selected",x===k?"true":"false")});const rq=Object.keys(requests).length;tb.req.textContent=names.req+(rq?" ("+rq+")":"");body.replaceChildren(note("Loading…"));
@@ -2549,6 +2549,7 @@ function chatSettingsPage(){
     (window.__plus&&!window.__plus.has("blur")?menuRow("Blur chat messages ★","",()=>window.__plus.show("blur")):pref("Blur chat messages","irfBlurChat","Tap a message to read it. Tap again or scroll to blur it. Your chats are blurred on the other person's phone too")),
     heading("Look"),
     menuRow("Chat wallpaper","›",()=>window.__wallpaper()),
+    menuRow("Home background","›",()=>window.__homeBg&&window.__homeBg()),
     menuRow("Fonts & text size","›",()=>window.__fonts()));
   HK("chat",s);
 }
@@ -3265,7 +3266,7 @@ async function pickContacts(){
     for(var j=0;c.email&&j<c.email.length&&!uid;j++){try{uid=(await db.ref("emailIndex/"+ek(c.email[j])).once("value")).val()}catch(e){}}
     var row=document.createElement("div");row.className="card";row.style.margin="8px 0";row.textContent=name+(c.tel&&c.tel[0]?" \u00b7 "+c.tel[0]:"");
     var b=document.createElement("button");b.type="button";b.className="btn small";b.style.marginLeft="10px";
-    if(uid&&uid!==me.uid){b.textContent="Add friend";(function(u,btn){btn.onclick=function(){db.ref("friendRequests/"+u+"/"+me.uid).set({name:me.displayName||me.email||"User",at:firebase.database.ServerValue.TIMESTAMP}).then(function(){btn.textContent="Sent";btn.disabled=true}).catch(function(e){alert(e.message)})}})(uid,b)}
+    if(uid&&uid!==me.uid){b.textContent="Chat";(function(u,btn,nm){btn.onclick=function(){try{db.ref("friendRequests/"+u+"/"+me.uid).set({name:me.displayName||me.email||"User",at:firebase.database.ServerValue.TIMESTAMP}).catch(function(){});}catch(e){}try{w.remove();}catch(e){}try{if(typeof openChat==="function")openChat({uid:u,name:nm});}catch(e){alert(e.message)}}})(uid,b,name)}
     else{b.textContent="Invite";b.onclick=function(){var t="Join me on IrfanTalk: "+location.origin+location.pathname;if(navigator.share)navigator.share({text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t)}}
     row.append(b);box.append(row)}}
 setInterval(function(){var m=$("contactsModal");if(!m||$("pdBtn"))return;var h=m.firstElementChild;if(!h)return;
@@ -4650,6 +4651,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     const close = () => { msheet.style.display = "none"; };
     const a = (t, fn, danger) => { const k = E("button", "display:block;width:100%;text-align:left;border:0;background:transparent;color:" + (danger ? "#d32f2f" : "inherit") + ";padding:14px 10px;font-size:15px;min-height:0", t); k.type = "button"; k.onclick = async () => { close(); try { await fn(); } catch (e) { console.warn(e); } }; box.append(k); };
     box.append(E("div", "padding:4px 10px 8px;font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", (mine ? "You" : alias(p)) + (txt ? " · " + txt.slice(0, 60) : kind !== "text" ? " · " + kind : "")));
+    a("React 👍 ❤️ 😂 …", () => { if (window.__rxBar) window.__rxBar(b); });
     if (txt) a("Copy", async () => { await window.__copy(txt); toast("Copied"); });
     if (txt && get("irfTrMsg") !== "0") a("Translate", () => window.__trBubble(b, txt));
     if (txt) a("Select text", () => { b.classList.add("irf-sel"); const r = document.createRange(), sel = getSelection(); r.selectNodeContents(b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild : b); sel.removeAllRanges(); sel.addRange(r); });
@@ -11382,8 +11384,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     ["Home", null,           ic('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>')],
     ["Calls","callsNavBtn",  ic('<path d="M4 4h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 2 6a2 2 0 0 1 2-2z"/>')],
     ["Chat", "chatNavBtn",   ic('<path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/>')],
-    ["Groups","groupsNavBtn",ic('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17.5" cy="8.5" r="2.3"/><path d="M15.5 13.2c2.4.3 4.5 1.9 4.5 4.3"/>')],
-    ["Reels","reelsNavBtn",  ic('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>')]
+    ["Groups","groupsNavBtn",ic('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17.5" cy="8.5" r="2.3"/><path d="M15.5 13.2c2.4.3 4.5 1.9 4.5 4.3"/>')]
   ];
   var cur=0, bar=null, tabsEl=[], busy=false;
 
@@ -11488,9 +11489,299 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     if(target!==cur){ try{ tapGo(target); }catch(err){ if(target===0) closeAll(); } }
   },{passive:true});
 
-  function boot(){ build(); syncBar(); setInterval(syncBar,500); }
+  function boot(){ try{var _rb=document.getElementById('reelsNavBtn'); if(_rb)_rb.remove(); var _rw=document.getElementById('irfReelsWin'); if(_rw){ try{window.__reels&&window.__reels.close&&window.__reels.close();}catch(e){} try{_rw.remove();}catch(e){} } }catch(e){} build(); syncBar(); setInterval(syncBar,500); }
   if(document.readyState!=='loading')boot();
   else document.addEventListener('DOMContentLoaded',boot);
+})();
+</script>
+<style id="irfVanishCSS">
+#vanishCover{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;
+  background:#111618;color:#f3f5f6;touch-action:none}
+#chatView.irf-vanish #vanishCover{display:flex}
+#chatView.irf-vanish #messages,#chatView.irf-vanish #messageForm{visibility:hidden!important}
+#vanishCover .vc-head{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:#181f22;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0}
+#vanishCover .vc-ic{width:36px;height:36px;border-radius:50%;background:#222b2f;
+  display:flex;align-items:center;justify-content:center;color:#cfd6da;font-size:18px}
+#vanishCover .vc-title{font-weight:600;font-size:15px;color:#e7ecee}
+#vanishCover .vc-body{flex:1;display:flex;align-items:flex-end;justify-content:center;
+  padding:0 20px 24px;color:#1d262b;font-size:11px;letter-spacing:.3px}
+#vanishCover .vc-foot{padding:8px 10px calc(12px + env(safe-area-inset-bottom,0px));
+  background:#181f22;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0}
+#vanishCover .vc-inp{background:#222b2f;border:1px solid rgba(255,255,255,.08);
+  border-radius:999px;padding:11px 14px;color:#5b666c;font-size:14px}
+/* little grab hint on the real chat header so he remembers the gesture */
+#chatView .chat-head{position:relative}
+</style>
+<script id="irfVanish">
+(function(){
+  "use strict";
+  function cv(){ return document.getElementById('chatView'); }
+  function visible(){ var c=cv(); return c && !c.classList.contains('hidden'); }
+  function head(){ var c=cv(); return c?c.querySelector('.chat-head'):null; }
+
+  function buildCover(){
+    var c=cv(); if(!c) return null;
+    var cover=document.getElementById('vanishCover');
+    if(cover) return cover;
+    cover=document.createElement('div'); cover.id='vanishCover';
+    cover.innerHTML=
+      '<div class="vc-head"><div class="vc-ic">\u2190</div><div class="vc-title">Chat</div></div>'+
+      '<div class="vc-body">\u2191 swipe up</div>'+
+      '<div class="vc-foot"><div class="vc-inp">Write a message\u2026</div></div>';
+    c.appendChild(cover);
+    // swipe up anywhere on the cover -> back to real chat
+    bindSwipeUp(cover, function(){ off(); });
+    return cover;
+  }
+  function on(){ var c=cv(); if(!c)return; buildCover(); c.classList.add('irf-vanish');
+    try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){} }
+  function off(){ var c=cv(); if(c) c.classList.remove('irf-vanish'); }
+  function toggle(){ var c=cv(); if(!c)return; if(c.classList.contains('irf-vanish')) off(); else on(); }
+
+  /* generic up-swipe binder */
+  function bindSwipeUp(el, cb){
+    var x0=0,y0=0,t0=0,go=false;
+    el.addEventListener('touchstart',function(e){ if(e.touches.length!==1){go=false;return;}
+      var t=e.touches[0]; x0=t.clientX;y0=t.clientY;t0=Date.now();go=true; },{passive:true});
+    el.addEventListener('touchend',function(e){ if(!go)return;go=false;
+      var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+      if(Date.now()-t0>650)return;
+      if(dy<-45 && Math.abs(dy)>Math.abs(dx)*1.4){ cb(); }
+    },{passive:true});
+    // mouse fallback (desktop test)
+    var mx,my,md=false;
+    el.addEventListener('mousedown',function(e){mx=e.clientX;my=e.clientY;md=true;});
+    el.addEventListener('mouseup',function(e){ if(!md)return;md=false; var dy=e.clientY-my,dx=e.clientX-mx;
+      if(dy<-45 && Math.abs(dy)>Math.abs(dx)*1.4) cb(); });
+  }
+
+  var bound=false;
+  function bindHead(){
+    var h=head(); if(!h || h.__vanishBound) return; h.__vanishBound=true;
+    bindSwipeUp(h, function(){ if(visible()) on(); });  // swipe up on header -> vanish ON
+  }
+
+  // chat can be (re)built; keep header bound, and auto-clear vanish when chat closes
+  function tick(){
+    bindHead();
+    var c=cv();
+    if(c && c.classList.contains('irf-vanish') && !visible()){ c.classList.remove('irf-vanish'); }
+  }
+  function boot(){ bindHead(); setInterval(tick,600);
+    // also drop vanish whenever the back button is pressed
+    document.addEventListener('click',function(e){
+      var b=e.target && e.target.closest && e.target.closest('#backBtn');
+      if(b){ off(); }
+    },true);
+  }
+  if(document.readyState!=='loading')boot();
+  else document.addEventListener('DOMContentLoaded',boot);
+})();
+</script>
+<style id="irfHomeBgCSS">
+#irfHbSheet{position:fixed;inset:0;z-index:10900;display:none;flex-direction:column;background:var(--bg,#f5f5f5);color:var(--ink,#222)}
+#irfHbSheet.on{display:flex}
+#irfHbSheet .hb-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(128,128,128,.25);flex-shrink:0}
+#irfHbSheet .hb-head button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(128,128,128,.15);color:inherit;font-size:20px;cursor:pointer}
+#irfHbSheet .hb-head strong{font-size:17px}
+#irfHbSheet .hb-body{flex:1;overflow-y:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+#irfHbSheet .hb-prev{height:120px;border-radius:16px;border:1px solid rgba(128,128,128,.3);display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(128,128,128,.9)}
+#irfHbSheet .hb-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+#irfHbSheet .hb-grid button{aspect-ratio:1/1;border-radius:50%;padding:0;cursor:pointer;border:3px solid rgba(128,128,128,.5)}
+#irfHbSheet .hb-grid button.on{border-color:#2b7fff;border-width:3px}
+#irfHbSheet .hb-row{display:flex;gap:10px;flex-wrap:wrap}
+#irfHbSheet .hb-row label,#irfHbSheet .hb-row button{flex:1;min-width:130px;min-height:44px;border-radius:12px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#irfHbSheet .hb-row input[type=color]{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer}
+#irfHbSheet .hb-note{font-size:12.5px;color:rgba(128,128,128,.95);line-height:1.5}
+</style>
+<script id="irfHomeBg">
+(function(){
+  "use strict";
+  var KEY="irfHomeBg";
+  var COLORS=["","#ffffff","#f5f5f5","#eef2f7","#e3f2fd","#e8f5e9","#fff3e0","#fce4ec","#ede7f6","#0b0b0c","#111618","#14202e","#1d1226","#2a2f36","#0f1f17","#2b1a1a"];
+  function get(){ try{return localStorage.getItem(KEY)||"";}catch(e){return "";} }
+  function set(v){ try{ if(v)localStorage.setItem(KEY,v); else localStorage.removeItem(KEY);}catch(e){} }
+
+  function apply(){
+    var v=get();
+    var st=document.getElementById("irfHomeBgApply");
+    if(!st){ st=document.createElement("style"); st.id="irfHomeBgApply"; document.head.appendChild(st); }
+    if(v && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)){
+      st.textContent="#appShell.shell{background:"+v+"!important}";
+    } else { st.textContent=""; }
+  }
+
+  var sh=null;
+  function build(){
+    if(sh) return sh;
+    sh=document.createElement("div"); sh.id="irfHbSheet";
+    sh.innerHTML=
+      '<div class="hb-head"><button type="button" aria-label="Back">\u2190</button><strong>Home background</strong></div>'+
+      '<div class="hb-body">'+
+        '<div class="hb-prev" id="hbPrev">Home background preview</div>'+
+        '<div class="hb-grid" id="hbGrid"></div>'+
+        '<div class="hb-row"><label>Custom colour <input type="color" id="hbCustom" aria-label="Custom home background colour"></label>'+
+          '<button type="button" id="hbDefault">Default</button></div>'+
+        '<div class="hb-note">Sirf home screen ka background badalta hai. Baaki screens par asar nahi. Yeh sirf isi phone par rahega.</div>'+
+      '</div>';
+    document.body.appendChild(sh);
+    sh.querySelector(".hb-head button").onclick=close;
+    var grid=sh.querySelector("#hbGrid");
+    COLORS.forEach(function(c){
+      var b=document.createElement("button"); b.type="button";
+      b.setAttribute("aria-label", c||"Default");
+      b.style.background = c || "linear-gradient(135deg,#eee 50%,#333 50%)";
+      b.onclick=function(){ set(c); apply(); draw(); };
+      grid.appendChild(b);
+    });
+    var cust=sh.querySelector("#hbCustom");
+    cust.oninput=function(){ set(cust.value); apply(); draw(); };
+    sh.querySelector("#hbDefault").onclick=function(){ set(""); apply(); draw(); };
+    return sh;
+  }
+  function draw(){
+    if(!sh) return;
+    var v=get();
+    var prev=sh.querySelector("#hbPrev");
+    prev.style.background = (v && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) ? v : "var(--bg,#f5f5f5)";
+    Array.prototype.forEach.call(sh.querySelectorAll("#hbGrid button"), function(b,i){
+      b.classList.toggle("on", (COLORS[i]||"")===v);
+    });
+    var cust=sh.querySelector("#hbCustom");
+    if(v && /^#([0-9a-f]{6})$/i.test(v)) cust.value=v;
+  }
+  function open(){ build(); draw(); sh.classList.add("on"); }
+  function close(){ if(sh) sh.classList.remove("on"); }
+
+  window.__homeBg=open;
+
+  // apply saved colour from the first frame, and keep it applied
+  apply();
+  if(document.readyState!=='loading') apply();
+  else document.addEventListener('DOMContentLoaded', apply);
+  setInterval(apply, 1500);
+  window.addEventListener("storage", function(e){ if(e.key===KEY) apply(); });
+})();
+</script>
+<style id="irfNoReqCSS">
+/* request/accept system removed -> no pending-request badge */
+#reqBadge{display:none!important}
+</style>
+<script id="irfAutoFriend">
+/* WhatsApp-style: no manual "Accept". Any incoming friend request is auto-accepted,
+   so adding someone connects both sides automatically (once their app is online).
+   Uses only the app's own proven operations (window.__st.accept). Parental control is respected. */
+(function(){
+  "use strict";
+  function pcOn(){ try{ return localStorage.getItem("irfPcFriends")==="1"; }catch(e){ return false; } }
+  function sweep(){
+    try{
+      if(pcOn()) return;                       // don't override parental control
+      var s=window.__st; if(!s||!s.requests||!s.accept) return;
+      var r=s.requests()||{};
+      Object.keys(r).forEach(function(uid){ if(uid){ try{ s.accept(uid); }catch(e){} } });
+    }catch(e){}
+  }
+  /* the old "New friend request" toast is misleading now (nothing to tap) -> hide just that one */
+  function wrapToast(){
+    try{
+      var u=window.__ui;
+      if(u && typeof u.toast==="function" && !u.__noReqWrap){
+        var orig=u.toast; u.__noReqWrap=1;
+        u.toast=function(m){ try{ if(typeof m==="string" && /friend request/i.test(m)) return; }catch(e){} return orig.apply(this,arguments); };
+      }
+    }catch(e){}
+  }
+  function tick(){ wrapToast(); sweep(); }
+  if(document.readyState!=="loading") tick(); else document.addEventListener("DOMContentLoaded", tick);
+  setInterval(tick, 1500);
+})();
+</script>
+<style id="irfRxCSS">
+#irfRxBar{position:fixed;z-index:10700;display:none;gap:2px;background:#222b2f;color:#fff;
+  border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:6px 8px;box-shadow:0 8px 24px #0009}
+#irfRxBar button{background:none;border:0;font-size:25px;line-height:1;cursor:pointer;padding:3px 5px;border-radius:50%}
+#irfRxBar button:active{transform:scale(.85)}
+#messages .bubble .irf-rx{display:inline-block;margin-top:5px;background:rgba(0,0,0,.4);
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:1px 8px;font-size:13px;line-height:1.5;white-space:nowrap}
+</style>
+<script id="irfReact">
+(function(){
+  "use strict";
+  var EMO=["\U0001F44D","\u2764\uFE0F","\U0001F602","\U0001F62E","\U0001F622","\U0001F64F"];
+  function dbp(){ try{return firebase.database();}catch(e){return null;} }
+  function pair(){ try{ return (typeof activeUser!=="undefined"&&activeUser)?pairPath(activeUser.uid):null; }catch(e){ return null; } }
+  function myUid(){ try{ return (typeof currentUser!=="undefined"&&currentUser)?currentUser.uid:null; }catch(e){ return null; } }
+  function cssEsc(s){ return String(s).replace(/["\\]/g,"\\$&"); }
+
+  /* ---------- reaction bar ---------- */
+  var bar=null, barMid=null;
+  function ensureBar(){
+    if(bar) return bar;
+    bar=document.createElement("div"); bar.id="irfRxBar";
+    EMO.forEach(function(e){
+      var b=document.createElement("button"); b.type="button"; b.textContent=e;
+      b.onclick=function(ev){ ev.stopPropagation(); if(barMid) react(barMid,e); hideBar(); };
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+    document.addEventListener("click",function(e){ if(bar&&bar.style.display==="flex"&&!bar.contains(e.target)) hideBar(); }, true);
+    window.addEventListener("resize", hideBar);
+    return bar;
+  }
+  function showBar(bubble){
+    if(!bubble) return; var mid=bubble.dataset.mid; if(!mid) return;
+    barMid=mid; ensureBar(); bar.style.display="flex";
+    var r=bubble.getBoundingClientRect(), bw=bar.offsetWidth||260, bh=bar.offsetHeight||46;
+    var left=Math.max(8, Math.min(window.innerWidth-bw-8, r.left+(r.width/2)-(bw/2)));
+    var top=r.top-bh-8; if(top<8) top=Math.min(window.innerHeight-bh-8, r.bottom+8);
+    bar.style.left=left+"px"; bar.style.top=top+"px";
+  }
+  function hideBar(){ if(bar) bar.style.display="none"; barMid=null; }
+  window.__rxBar=showBar;
+
+  /* ---------- write a reaction (toggle) ---------- */
+  function react(mid, emo){
+    var p=pair(), u=myUid(), d=dbp(); if(!mid||!p||!u||!d) return;
+    try{
+      var ref=d.ref(p+"/"+mid+"/rx/"+u);
+      ref.once("value").then(function(s){
+        if(s.val()===emo) ref.remove().catch(function(){});
+        else ref.set(emo).catch(function(){});
+      }).catch(function(){ try{ref.set(emo).catch(function(){});}catch(e){} });
+    }catch(e){}
+  }
+
+  /* ---------- render reaction chips ---------- */
+  var rxCache={};              // mid -> rx map (for re-apply after app re-renders a bubble)
+  function renderChip(mid, rx){
+    rxCache[mid]=rx||null;
+    var bubble; try{ bubble=document.querySelector('#messages .bubble[data-mid="'+cssEsc(mid)+'"]'); }catch(e){ bubble=null; }
+    if(!bubble) return;
+    var chip=bubble.querySelector(":scope > .irf-rx");
+    var items=[]; if(rx){ Object.keys(rx).forEach(function(k){ if(rx[k]) items.push(rx[k]); }); }
+    if(!items.length){ if(chip) chip.remove(); return; }
+    var counts={}; items.forEach(function(e){ counts[e]=(counts[e]||0)+1; });
+    var label=Object.keys(counts).map(function(e){ return e+(counts[e]>1?" "+counts[e]:""); }).join("  ");
+    if(!chip){ chip=document.createElement("div"); chip.className="irf-rx"; bubble.appendChild(chip); }
+    chip.textContent=label;
+  }
+  /* re-apply cached chips (in case the app rebuilt a bubble on edit/change) */
+  function reapply(){ try{ Object.keys(rxCache).forEach(function(mid){ if(rxCache[mid]) renderChip(mid, rxCache[mid]); }); }catch(e){} }
+
+  /* ---------- firebase listener per open chat ---------- */
+  var curPair=null, ref=null;
+  function cb(s){ try{ renderChip(s.key, (s.val()||{}).rx); }catch(e){} }
+  function detach(){ if(ref){ try{ ref.off("child_added",cb); ref.off("child_changed",cb); }catch(e){} ref=null; } }
+  function attach(){
+    var p=pair();
+    if(p===curPair) return;
+    detach(); curPair=p; rxCache={};
+    var d=dbp(); if(!p||!d) return;
+    try{ ref=d.ref(p); ref.on("child_added",cb); ref.on("child_changed",cb); }catch(e){ ref=null; }
+  }
+  setInterval(function(){ attach(); reapply(); }, 900);
 })();
 </script>
 </body>
