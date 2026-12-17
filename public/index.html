@@ -11142,217 +11142,6 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   } catch (e) { try { console.warn("sentsound", e); } catch (_) {} }
 
   /* =================================================================
-     3) PUSH-TO-TALK WAVES  (+ slide-up lock, + colour)
-     ================================================================= */
-  try {
-    var WAVE_KEY = "irfWaveColor"; // "" = follow tap/accent, or #rrggbb
-    function waveColor() {
-      var v = LS.get(WAVE_KEY);
-      if (v && /^#?[0-9a-f]{6}$/i.test(v)) return v[0] === "#" ? v : "#" + v;
-      try { if (window.__tapColor && window.__tapColor.colour) return window.__tapColor.colour(); } catch (e) {}
-      try { var a = LS.get("irfAccent"); if (a && /^#?[0-9a-f]{6}$/i.test(a)) return a[0] === "#" ? a : "#" + a; } catch (e) {}
-      return "#ff2b2b";
-    }
-
-    /* overlay: a transparent canvas placed OVER the active round talk button — the wave rings its rim, nowhere else */
-    var ov = null, cx = null, DPR = 1, raf = 0, an = null, acW = null, srcNode = null, myStream = null, micPending = false, active = false, dataArr = null, vals = null, curEl = null, btnR = 0, ovSize = -1;
-    var recIcon = null, lockIcon = null;
-    // coloured badges so they're clearly visible on BOTH the light home screen and the dark chat (white badges vanished on light bg)
-    var ICON_BADGE = "position:fixed;z-index:3600;display:none;width:48px;height:48px;border-radius:50%;box-shadow:0 5px 16px #0006;align-items:center;justify-content:center;pointer-events:none;transition:transform .12s;border:2px solid #fff;";
-    function buildOverlay() {
-      if (ov) return;
-      ov = document.createElement("canvas"); ov.id = "pttWaveOv";
-      ov.style.cssText = "position:fixed;z-index:3500;display:none;pointer-events:none";
-      cx = ov.getContext("2d"); document.body.appendChild(ov);
-      recIcon = document.createElement("div"); recIcon.id = "pttRecIcon"; recIcon.style.cssText = ICON_BADGE + "background:#e5484d";
-      recIcon.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="#fff"/></svg>';
-      lockIcon = document.createElement("div"); lockIcon.id = "pttLockIcon"; lockIcon.style.cssText = ICON_BADGE + "background:#111827";
-      lockIcon.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-      document.body.appendChild(recIcon); document.body.appendChild(lockIcon);
-      lockIcon.addEventListener("click", function () { if (locked) stopLockedAll(); }); // tap the lock icon to stop a hands-free session
-    }
-    function placeOver(el) {
-      var r = el.getBoundingClientRect(); if (!r.width) return 0;
-      var pad = Math.max(16, r.width * 0.16), size = Math.max(r.width, r.height) + pad * 2;
-      DPR = Math.min(2, window.devicePixelRatio || 1);
-      if (ovSize !== size) { ov.width = Math.round(size * DPR); ov.height = Math.round(size * DPR); ov.style.width = size + "px"; ov.style.height = size + "px"; ovSize = size; }
-      ov.style.left = (r.left + r.width / 2 - size / 2) + "px";
-      ov.style.top = (r.top + r.height / 2 - size / 2) + "px";
-      cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      btnR = r.width / 2;
-      // flank the button with the record (left) and lock (right) icons — icons only, no text
-      var cyMid = r.top + r.height / 2, gap = Math.max(14, r.width * 0.12), ib = 23;
-      if (recIcon) { recIcon.style.left = (r.left - gap - ib * 2) + "px"; recIcon.style.top = (cyMid - ib) + "px"; }
-      if (lockIcon) { lockIcon.style.left = (r.right + gap) + "px"; lockIcon.style.top = (cyMid - ib) + "px"; }
-      return size;
-    }
-
-    /* analyser: prefer the live talk stream; otherwise grab our own mic so the wave ALWAYS moves with your voice */
-    function attachStream(s) {
-      try { acW = ac(); if (!acW || !s) return; if (srcNode) { try { srcNode.disconnect(); } catch (e) {} } srcNode = acW.createMediaStreamSource(s); an = acW.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.82; dataArr = new Uint8Array(an.frequencyBinCount); srcNode.connect(an); } catch (e) { an = null; }
-    }
-    function ensureMic() {
-      if (an) return;
-      // ONLY visualise the live talk stream; never open our own mic for the waveform (that was staying on = stuck "Recording…")
-      var stream = null; try { stream = (typeof localVoiceStream !== "undefined" && localVoiceStream) ? localVoiceStream : null; } catch (e) {}
-      if (stream) attachStream(stream);
-    }
-
-    var N = 54, idlePhase = 0;
-    function frame() {
-      if (!active || !curEl) return;
-      var size = placeOver(curEl); if (!size) { raf = requestAnimationFrame(frame); return; }
-      if (!an) ensureMic();
-      var c = size / 2, col = waveColor();
-      cx.clearRect(0, 0, size, size);
-      if (!vals) vals = new Float32Array(N);
-      var haveAudio = an && dataArr; if (haveAudio) an.getByteFrequencyData(dataArr);
-      idlePhase += 0.05;
-      var R = btnR + 1;                                   // ring sits on the button rim
-      cx.strokeStyle = col; cx.lineWidth = Math.max(2.5, (2 * Math.PI * R / N) * 0.5); cx.lineCap = "round";
-      for (var i = 0; i < N; i++) {
-        var t;
-        if (haveAudio) { var idx = 2 + Math.floor(i / N * dataArr.length * 0.5); t = dataArr[idx] / 255; }
-        else { t = 0.20 + 0.16 * Math.sin(idlePhase * 1.7 + i * 0.5); if (t < 0.05) t = 0.05; }
-        vals[i] += (t - vals[i]) * 0.3;
-        var len = 3 + Math.max(0.04, vals[i]) * (size * 0.17);
-        var ang = i / N * Math.PI * 2 - Math.PI / 2;
-        var inR = R - len * 0.35, outR = R + len * 0.65;  // straddle the rim
-        cx.beginPath();
-        cx.moveTo(c + Math.cos(ang) * inR, c + Math.sin(ang) * inR);
-        cx.lineTo(c + Math.cos(ang) * outR, c + Math.sin(ang) * outR);
-        cx.stroke();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-
-    function waveStart(el) {
-      buildOverlay(); curEl = el || activeEl() || document.getElementById("homeTalkBtn"); if (!curEl) return;
-      active = true; vals = null; ensureMic(); ov.style.display = "block";
-      if (recIcon) { recIcon.style.display = "flex"; highlight(recIcon, false); }
-      if (lockIcon) { lockIcon.style.display = "flex"; highlight(lockIcon, false); }
-      cancelAnimationFrame(raf); frame();
-    }
-    function waveStop() {
-      active = false; curEl = null; cancelAnimationFrame(raf);
-      if (ov) ov.style.display = "none";
-      if (recIcon) recIcon.style.display = "none"; if (lockIcon) lockIcon.style.display = "none";
-      if (srcNode) { try { srcNode.disconnect(); } catch (e) {} srcNode = null; }
-      if (myStream) { try { myStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} myStream = null; }
-      an = null; dataArr = null;
-    }
-
-    /* show the ring whenever a talk button is active: pointerdown (instant) + the "ptt-on" class (covers the app's slide-up lock) */
-    var TALK_IDS = ["homeTalkBtn", "chatTalkBtn", "composeMicBtn"]; // NOT controlStudioBtn (it's a tiny floating button; its ring looked like a stray dot)
-    var pressing = false;
-    function activeEl() { for (var i = 0; i < TALK_IDS.length; i++) { var el = document.getElementById(TALK_IDS[i]); if (el && el.classList.contains("ptt-on")) return el; } return null; }
-    /* ---- slide gestures: slide RIGHT onto the lock icon = hands-free lock; slide LEFT onto the record icon = record & send a voice message ---- */
-    var gStartX = 0, gStartY = 0, gMode = "", locked = false, recMR = null, recChunks = [], recStart = 0, ownRecStream = null;
-    function highlight(el, on) { if (!el) return; el.style.transform = on ? "scale(1.22)" : ""; el.style.boxShadow = on ? ("0 0 0 3px " + waveColor() + ",0 6px 18px #0006") : "0 5px 16px #0004"; }
-
-    function startRecording() {
-      if (recMR) return;
-      var begin = function (st) {
-        recChunks = [];
-        var mt = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"].find(function (t) { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || "";
-        try { recMR = mt ? new MediaRecorder(st, { mimeType: mt, audioBitsPerSecond: 24000 }) : new MediaRecorder(st, { audioBitsPerSecond: 24000 }); }
-        catch (e) { try { recMR = new MediaRecorder(st); } catch (e2) { recMR = null; return; } }
-        recMR.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
-        recStart = Date.now(); try { recMR.start(); } catch (e) {}
-      };
-      try { navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) { ownRecStream = st; begin(st); }).catch(function () {}); } catch (e) {}
-    }
-    function cleanupRec() { recChunks = []; if (ownRecStream) { try { ownRecStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} ownRecStream = null; } }
-    function stopRecordingSend() {
-      var mr = recMR; recMR = null; if (!mr) { cleanupRec(); return; }
-      var dur = (Date.now() - recStart) / 1000;
-      mr.onstop = function () {
-        if (dur < 0.5) { cleanupRec(); return; }               // too short -> treat as a tap, cancel
-        var blob = new Blob(recChunks, { type: (mr.mimeType || "audio/webm").split(";")[0] });
-        var fr = new FileReader();
-        fr.onload = function () {
-          var data = String(fr.result || "");
-          if (data.length > 300000) { try { if (U && U.toast) U.toast("Voice note too long (keep it short)"); } catch (e) {} cleanupRec(); return; }
-          try {
-            var p = (typeof activeUser !== "undefined" && activeUser) ? activeUser : null, me = (typeof currentUser !== "undefined" && currentUser) ? currentUser : null;
-            if (p && me) { firebase.database().ref(pairPath(p.uid)).push({ senderUid: me.uid, text: "🎤 Voice", att: { kind: "audio", mime: blob.type, data: data, dur: Math.round(dur * 10) / 10 }, createdAt: firebase.database.ServerValue.TIMESTAMP }); if (window.__playSent) window.__playSent(); }
-          } catch (e) {}
-          cleanupRec();
-        };
-        fr.onerror = function () { cleanupRec(); };
-        fr.readAsDataURL(blob);
-      };
-      try { mr.stop(); } catch (e) { cleanupRec(); }
-    }
-    function stopLockedAll() { locked = false; highlight(lockIcon, false); if (lockIcon) lockIcon.style.pointerEvents = "none"; try { talkPressActive = false; } catch (e) {} try { if (typeof stopTalking === "function") stopTalking(); } catch (e) {} waveStop(); }
-
-    function attach(el) {
-      if (!el || el._wvHook) return; el._wvHook = 1;
-      el.addEventListener("pointerdown", function (e) {
-        // NEVER block the press. If a lock was running, end it, then start this hold fresh so the ring + icons ALWAYS show.
-        if (locked) stopLockedAll();
-        if (recMR) { try { var m = recMR; recMR = null; m.stop(); } catch (x) {} cleanupRec(); }
-        pressing = true; gStartX = e.clientX; gStartY = e.clientY; gMode = ""; waveStart(el);
-      }, true);
-    }
-    function sync() { var el = activeEl(); if (el) { if (!active) waveStart(el); } else if (active && !pressing && !locked && !recMR) { waveStop(); } }
-    var mo = new MutationObserver(sync);
-    function hookAll() { TALK_IDS.forEach(function (id) { var el = document.getElementById(id); if (el) { attach(el); if (!el._wvObs) { el._wvObs = 1; mo.observe(el, { attributes: true, attributeFilter: ["class"] }); } } }); }
-    hookAll(); setInterval(hookAll, 1500);
-
-    window.addEventListener("pointermove", function (e) {
-      if (!pressing || locked || gMode) return;
-      var dx = e.clientX - gStartX, dy = e.clientY - gStartY;
-      if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 1.4) return; // need a clear, mostly-horizontal slide (no accidental lock/record)
-      if (dx > 0) { gMode = "lock"; highlight(lockIcon, true); }
-      else { gMode = "record"; highlight(recIcon, true); try { if (typeof stopTalking === "function") stopTalking(); } catch (x) {} startRecording(); }
-    }, { passive: true });
-
-    function release() {
-      if (gMode === "record") { stopRecordingSend(); highlight(recIcon, false); gMode = ""; pressing = false; waveStop(); return; }
-      if (gMode === "lock") { pressing = false; locked = true; highlight(lockIcon, true); if (lockIcon) lockIcon.style.pointerEvents = "auto"; setTimeout(function () { try { talkPressActive = true; } catch (e) {} try { if (typeof startTalking === "function") startTalking(); } catch (e) {} }, 0); return; } // hands-free; tap the lock icon (or the button) to stop
-      pressing = false; gMode = ""; if (!locked) waveStop();
-    }
-    window.addEventListener("pointerup", release, false);
-    window.addEventListener("pointercancel", release, false);
-
-    /* audio voice-message playback bubble (extends the chat's attachment renderer) */
-    try {
-      var _attEl = window.__attEl;
-      window.__attEl = function (m) {
-        var a = m && m.att;
-        if (a && a.kind === "audio") {
-          var w = document.createElement("div"); w.style.cssText = "display:flex;align-items:center;gap:10px;min-width:150px;padding:2px 0";
-          var btn = document.createElement("button"); btn.type = "button"; btn.style.cssText = "width:40px;height:40px;border-radius:50%;border:none;background:" + waveColor() + ";color:#fff;cursor:pointer;flex:none;font-size:15px"; btn.textContent = "▶";
-          var lab = document.createElement("span"); lab.style.cssText = "font-size:13px;opacity:.85"; lab.textContent = "🎤 Voice" + (a.dur ? " · " + a.dur + "s" : "");
-          var au = null;
-          btn.onclick = function () { try { if (!au) { au = new Audio(a.data); au.onended = function () { btn.textContent = "▶"; }; } if (au.paused) { au.play(); btn.textContent = "⏸"; } else { au.pause(); btn.textContent = "▶"; } } catch (e) {} };
-          w.append(btn, lab); return w;
-        }
-        return _attEl ? _attEl.apply(this, arguments) : document.createElement("div");
-      };
-    } catch (e) {}
-
-    /* we handle lock ourselves now via the right icon, so turn OFF the app's own slide-up lock (removes the duplicate upper lock badge) */
-    try { localStorage.setItem("irfPttLock", "0"); setTimeout(function () { try { if (window.__setPttLock) window.__setPttLock(false); } catch (e) {} }, 800); } catch (e) {}
-
-    /* colour picker + settings row */
-    window.__waveColorPage = function (done) {
-      if (!U) return;
-      var s = U.sheet("Talk wave colour"); if (done) s.box.onclose = done;
-      var box = U.el("div", "display:flex;flex-direction:column;gap:10px");
-      var preset = [["", "Same as app colour"], ["#ff2b2b", "Red"], ["#22c55e", "Green"], ["#3b82f6", "Blue"], ["#f59e0b", "Amber"], ["#a855f7", "Purple"], ["#ec4899", "Pink"], ["#e5e7eb", "White"]];
-      var cur = function () { return LS.get(WAVE_KEY) || ""; };
-      var draw = function () { var c = cur(); box.replaceChildren.apply(box, preset.map(function (p) { return U.menuRow(p[1], c === p[0] ? "✓" : "", function () { LS.put(WAVE_KEY, p[0]); draw(); }); })); };
-      var wrap = U.el("label", "display:flex;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;font-size:14px", "Custom colour");
-      var inp = document.createElement("input"); inp.type = "color"; try { inp.value = waveColor(); } catch (e) {} inp.setAttribute("aria-label", "Custom talk wave colour");
-      inp.addEventListener("input", function () { LS.put(WAVE_KEY, inp.value); draw(); });
-      wrap.append(inp);
-      s.box.append(box, wrap, U.note("Colour of the moving waveform while you hold to talk.")); draw();
-    };
-  } catch (e) { try { console.warn("ptt-waves", e); } catch (_) {} }
-
-  /* =================================================================
      SETTINGS: add "Sent sound" + "Talk wave colour" into Notifications & sound
      ================================================================= */
   try {
@@ -11363,8 +11152,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
         try {
           var sentName = function () { var v = (LS.get("irfSentTone") || "message"); return ({ message: "Same as chat tone", swoosh: "Swoosh", pop: "Pop", whoosh: "Whoosh", tick: "Tick", off: "No sound" })[v] || "Same as chat tone"; };
           var r1 = U.menuRow("Sent sound", sentName(), function () { window.__sentTonePage(function () { r1.lastChild.textContent = sentName(); }); });
-          var r2 = U.menuRow("Talk wave colour", "›", function () { window.__waveColorPage(); });
-          rows.push(r1, r2);
+          rows.push(r1);
         } catch (e2) {}
         return rows;
       };
@@ -11404,6 +11192,104 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 
 })();
 
+</script>
+<style>
+#chatTalkDock{display:none!important}
+#vrecOverlay{position:fixed;inset:0;z-index:3300;display:none;flex-direction:column;justify-content:flex-end;background:rgba(5,8,12,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#vrecOverlay.on{display:flex}
+#vrecPanel{background:linear-gradient(180deg,#171c24,#0d1116);border-top:1px solid rgba(255,255,255,.08);border-radius:26px 26px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 -12px 44px #000a;animation:vrecUp .2s ease}
+@keyframes vrecUp{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
+#vrecHint{color:#8a93a0;font:700 11px/1 system-ui,sans-serif;letter-spacing:3px}
+#vrecTimer{font:700 20px/1 system-ui,sans-serif;color:#b6f05a;letter-spacing:1px}
+#vrecMic{position:relative;width:116px;height:116px;border-radius:50%;background:linear-gradient(180deg,#bdf26a,#79c33c);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#vrecMic svg{width:44px;height:44px;color:#10240a}
+#vrecMic::before,#vrecMic::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2.5px solid rgba(157,230,110,.7);animation:vrecWave 1.9s ease-out infinite;pointer-events:none}
+#vrecMic::after{animation-delay:.95s}
+@keyframes vrecWave{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+#vrecRow{display:flex;align-items:center;gap:46px;margin-top:2px}
+.vrecBtn{width:58px;height:58px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#vrecTrash{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#ff6b6b}
+#vrecSend{background:linear-gradient(180deg,#bdf26a,#79c33c);color:#10240a;box-shadow:0 0 22px rgba(157,230,110,.5)}
+.vrecBtn svg{width:25px;height:25px}
+.vrecCap{font-size:11px;color:#7f8893;margin-top:2px}
+@media (prefers-reduced-motion:reduce){#vrecPanel,#vrecMic::before,#vrecMic::after{animation:none!important}}
+</style>
+<script>
+(function(){
+  /* --- voice playback for received voice notes (base __attEl had none after removal) --- */
+  try{
+    var _a=window.__attEl;
+    window.__attEl=function(m){
+      var a=m&&m.att;
+      if(a&&a.kind==="audio"){
+        var w=document.createElement("div");w.style.cssText="display:flex;align-items:center;gap:10px;min-width:150px;padding:2px 0";
+        var btn=document.createElement("button");btn.type="button";btn.style.cssText="width:40px;height:40px;border-radius:50%;border:none;background:#79c33c;color:#10240a;cursor:pointer;flex:none;font-size:15px;font-weight:700";btn.textContent="▶";
+        var lab=document.createElement("span");lab.style.cssText="font-size:13px;opacity:.85";lab.textContent="🎤 Voice"+(a.dur?" · "+a.dur+"s":"");
+        var au=null;
+        btn.onclick=function(){try{if(!au){au=new Audio(a.data);au.onended=function(){btn.textContent="▶";};}if(au.paused){au.play();btn.textContent="⏸";}else{au.pause();btn.textContent="▶";}}catch(e){}};
+        w.append(btn,lab);return w;
+      }
+      return _a?_a.apply(this,arguments):document.createElement("div");
+    };
+  }catch(e){}
+
+  /* --- voice-note recorder with pulsing waves (composer mic) --- */
+  function boot(){
+    var btn=document.getElementById("composeMicBtn"); if(!btn){return setTimeout(boot,800);}
+    if(btn._vrec)return; btn._vrec=1;
+    var ov=document.createElement("div");ov.id="vrecOverlay";
+    ov.innerHTML='<div id="vrecPanel"><div id="vrecHint">VOICE NOTE &middot; RECORDING</div>'
+      +'<div id="vrecTimer">0:00</div>'
+      +'<div id="vrecMic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>'
+      +'<div id="vrecRow"><button class="vrecBtn" id="vrecTrash" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg></button>'
+      +'<button class="vrecBtn" id="vrecSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg></button></div>'
+      +'<div class="vrecCap">Send bhejne ke liye &middot; trash cancel</div></div>';
+    document.body.appendChild(ov);
+    var timerEl=ov.querySelector("#vrecTimer"),mr=null,chunks=[],stream=null,t0=0,tick=null;
+    function fmt(s){var m=Math.floor(s/60),ss=Math.floor(s%60);return m+":"+(ss<10?"0":"")+ss;}
+    function cleanup(){if(tick){clearInterval(tick);tick=null;}if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;}}
+    function shut(){ov.classList.remove("on");cleanup();}
+    function open(){
+      ov.classList.add("on");t0=Date.now();timerEl.textContent="0:00";
+      tick=setInterval(function(){timerEl.textContent=fmt((Date.now()-t0)/1000);},200);
+      try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+        stream=st;chunks=[];
+        var mt=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(function(x){try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||"";
+        try{mr=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});}catch(e){try{mr=new MediaRecorder(st);}catch(e2){mr=null;}}
+        if(!mr){shut();return;}
+        mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        try{mr.start();}catch(e){}
+      }).catch(function(){try{if(window.__ui&&window.__ui.toast)window.__ui.toast("Mic ki permission chahiye");}catch(e){}shut();});}catch(e){shut();}
+    }
+    function send(){
+      var dur=(Date.now()-t0)/1000,m=mr;mr=null;if(!m){shut();return;}
+      m.onstop=function(){
+        if(dur<0.5){shut();return;}
+        var blob=new Blob(chunks,{type:(m.mimeType||"audio/webm").split(";")[0]});
+        var fr=new FileReader();
+        fr.onload=function(){
+          var data=String(fr.result||"");
+          if(data.length>300000){try{if(window.__ui&&window.__ui.toast)window.__ui.toast("Voice note bada hai, chhota rakho");}catch(e){}shut();return;}
+          try{var p=(typeof activeUser!=="undefined"&&activeUser)?activeUser:null,me=(typeof currentUser!=="undefined"&&currentUser)?currentUser:null;
+            if(p&&me){firebase.database().ref(pairPath(p.uid)).push({senderUid:me.uid,text:"\ud83c\udfa4 Voice",att:{kind:"audio",mime:blob.type,data:data,dur:Math.round(dur*10)/10},createdAt:firebase.database.ServerValue.TIMESTAMP});if(window.__playSent)window.__playSent();}
+            else{try{if(window.__ui&&window.__ui.toast)window.__ui.toast("Pehle ek chat kholo");}catch(e){}}
+          }catch(e){}
+          shut();
+        };
+        fr.onerror=function(){shut();};
+        fr.readAsDataURL(blob);
+      };
+      try{m.stop();}catch(e){shut();}
+    }
+    function cancel(){var m=mr;mr=null;if(m){try{m.onstop=null;m.stop();}catch(e){}}shut();}
+    ov.querySelector("#vrecSend").addEventListener("click",send);
+    ov.querySelector("#vrecTrash").addEventListener("click",cancel);
+    ov.addEventListener("click",function(e){if(e.target===ov)cancel();});
+    btn.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();if(!ov.classList.contains("on"))open();},true);
+    btn.addEventListener("pointerdown",function(e){e.stopImmediatePropagation();},true);
+  }
+  if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
+})();
 </script>
 </body>
 </html>
