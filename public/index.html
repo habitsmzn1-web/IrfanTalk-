@@ -11195,51 +11195,75 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 </script>
 <style>
 #chatTalkDock{display:none!important}
+#messageForm #attBtn{display:none!important}
+/* composer pill + icons (sticker, attach, camera) + gold mic -- no rupee */
+#messageForm{gap:8px!important}
+#messageForm .vc-pill{flex:1 1 auto;display:flex;align-items:center;gap:2px;background:#222b2f;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px 6px 3px 8px;min-width:0}
+#messageForm #messageInput{flex:1!important;min-width:0!important;background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;color:#fff!important}
+#messageForm .vc-ic{width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#cfd6df;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+#messageForm .vc-ic:active{background:rgba(255,255,255,.08)}
+#messageForm .vc-ic svg{width:21px;height:21px}
+#composeMicBtn{background:linear-gradient(180deg,#f7d388,#e0a94a)!important;color:#2a1e07!important;border:0!important;border-radius:50%!important;width:48px!important;height:48px!important;min-width:48px!important;flex:none!important;display:inline-flex!important;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(245,205,120,.4)!important;padding:0!important}
+#composeMicBtn svg{color:#2a1e07!important;width:22px;height:22px;stroke:#2a1e07!important}
+/* gold waves recording overlay */
 #vrecOverlay{position:fixed;inset:0;z-index:3300;display:none;flex-direction:column;justify-content:flex-end;background:rgba(5,8,12,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #vrecOverlay.on{display:flex}
-#vrecPanel{background:linear-gradient(180deg,#171c24,#0d1116);border-top:1px solid rgba(255,255,255,.08);border-radius:26px 26px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 -12px 44px #000a;animation:vrecUp .2s ease}
+#vrecPanel{background:linear-gradient(180deg,#171c24,#0d1116);border-top:1px solid rgba(245,205,120,.4);border-radius:26px 26px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 -12px 44px #000a;animation:vrecUp .2s ease}
 @keyframes vrecUp{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
 #vrecHint{color:#8a93a0;font:700 11px/1 system-ui,sans-serif;letter-spacing:3px}
-#vrecTimer{font:700 20px/1 system-ui,sans-serif;color:#b6f05a;letter-spacing:1px}
-#vrecMic{position:relative;width:116px;height:116px;border-radius:50%;background:linear-gradient(180deg,#bdf26a,#79c33c);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(0,0,0,.45)}
-#vrecMic svg{width:44px;height:44px;color:#10240a}
-#vrecMic::before,#vrecMic::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2.5px solid rgba(157,230,110,.7);animation:vrecWave 1.9s ease-out infinite;pointer-events:none}
+#vrecTimer{font:700 20px/1 system-ui,sans-serif;color:#f5cd7a;letter-spacing:1px}
+#vrecMic{position:relative;width:116px;height:116px;border-radius:50%;background:linear-gradient(180deg,#f7d388,#e0a94a);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#vrecMic svg{width:44px;height:44px;color:#2a1e07}
+#vrecMic::before,#vrecMic::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2.5px solid rgba(245,205,120,.7);animation:vrecWave 1.9s ease-out infinite;pointer-events:none}
 #vrecMic::after{animation-delay:.95s}
 @keyframes vrecWave{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.9);opacity:0}}
 #vrecRow{display:flex;align-items:center;gap:46px;margin-top:2px}
 .vrecBtn{width:58px;height:58px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #vrecTrash{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#ff6b6b}
-#vrecSend{background:linear-gradient(180deg,#bdf26a,#79c33c);color:#10240a;box-shadow:0 0 22px rgba(157,230,110,.5)}
+#vrecSend{background:linear-gradient(180deg,#f7d388,#e0a94a);color:#2a1e07;box-shadow:0 0 22px rgba(245,205,120,.5)}
 .vrecBtn svg{width:25px;height:25px}
 .vrecCap{font-size:11px;color:#7f8893;margin-top:2px}
 @media (prefers-reduced-motion:reduce){#vrecPanel,#vrecMic::before,#vrecMic::after{animation:none!important}}
 </style>
 <script>
 (function(){
-  /* --- voice playback for received voice notes (base __attEl had none after removal) --- */
-  try{
-    var _a=window.__attEl;
-    window.__attEl=function(m){
-      var a=m&&m.att;
-      if(a&&a.kind==="audio"){
-        var w=document.createElement("div");w.style.cssText="display:flex;align-items:center;gap:10px;min-width:150px;padding:2px 0";
-        var btn=document.createElement("button");btn.type="button";btn.style.cssText="width:40px;height:40px;border-radius:50%;border:none;background:#79c33c;color:#10240a;cursor:pointer;flex:none;font-size:15px;font-weight:700";btn.textContent="▶";
-        var lab=document.createElement("span");lab.style.cssText="font-size:13px;opacity:.85";lab.textContent="🎤 Voice"+(a.dur?" · "+a.dur+"s":"");
-        var au=null;
-        btn.onclick=function(){try{if(!au){au=new Audio(a.data);au.onended=function(){btn.textContent="▶";};}if(au.paused){au.play();btn.textContent="⏸";}else{au.pause();btn.textContent="▶";}}catch(e){}};
-        w.append(btn,lab);return w;
-      }
-      return _a?_a.apply(this,arguments):document.createElement("div");
-    };
-  }catch(e){}
+  var MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>';
+  var SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg>';
+  var STK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0" stroke-linecap="round"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/></svg>';
+  var CLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>';
+  var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h2l1.3-1.8a1 1 0 0 1 .8-.4h5.8a1 1 0 0 1 .8.4L19 7h0a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+  function toast(t){try{if(window.__ui&&window.__ui.toast)window.__ui.toast(t);}catch(e){}}
+  function openCam(){try{if(window.__camMain){window.__camMain();return;}}catch(e){}toast('Camera jald aayega');}
 
-  /* --- voice-note recorder with pulsing waves (composer mic) --- */
+  /* received voice note playback */
+  try{var _a=window.__attEl;window.__attEl=function(m){var a=m&&m.att;if(a&&a.kind==="audio"){var w=document.createElement("div");w.style.cssText="display:flex;align-items:center;gap:10px;min-width:150px;padding:2px 0";var b=document.createElement("button");b.type="button";b.style.cssText="width:40px;height:40px;border-radius:50%;border:none;background:#e0a94a;color:#2a1e07;cursor:pointer;flex:none;font-size:15px;font-weight:700";b.textContent="▶";var l=document.createElement("span");l.style.cssText="font-size:13px;opacity:.85";l.textContent="🎤 Voice"+(a.dur?" · "+a.dur+"s":"");var au=null;b.onclick=function(){try{if(!au){au=new Audio(a.data);au.onended=function(){b.textContent="▶";};}if(au.paused){au.play();b.textContent="⏸";}else{au.pause();b.textContent="▶";}}catch(e){}};w.append(b,l);return w;}return _a?_a.apply(this,arguments):document.createElement("div");};}catch(e){}
+
   function boot(){
-    var btn=document.getElementById("composeMicBtn"); if(!btn){return setTimeout(boot,800);}
-    if(btn._vrec)return; btn._vrec=1;
+    var mic=document.getElementById("composeMicBtn"),input=document.getElementById("messageInput"),form=document.getElementById("messageForm");
+    if(!mic||!input||!form){return setTimeout(boot,800);}
+    if(mic._vrec)return; mic._vrec=1;
+
+    /* --- restructure composer to reference layout (no rupee) --- */
+    if(!form._pill){form._pill=1;
+      var sb=form.querySelector('button[type="submit"]'); if(sb)sb.style.display="none";
+      var pill=document.createElement("div");pill.className="vc-pill";
+      var stk=document.createElement("button");stk.type="button";stk.className="vc-ic";stk.setAttribute("aria-label","Sticker");stk.innerHTML=STK;
+      var clip=document.createElement("button");clip.type="button";clip.className="vc-ic";clip.setAttribute("aria-label","Attach");clip.innerHTML=CLIP;
+      var cam=document.createElement("button");cam.type="button";cam.className="vc-ic";cam.setAttribute("aria-label","Camera");cam.innerHTML=CAM;
+      input.parentNode.insertBefore(pill,input);
+      pill.appendChild(stk);pill.appendChild(input);pill.appendChild(clip);pill.appendChild(cam);
+      input.placeholder="Message";
+      stk.onclick=function(){toast("Stickers jald aayenge");};
+      clip.onclick=function(e){e.stopPropagation();var ab=document.getElementById('attBtn');if(ab)ab.click();else openCam();}; cam.onclick=openCam;
+      /* mic shows send-arrow when there is text */
+      mic.innerHTML=MIC;
+      function sync(){var has=(input.value||"").trim().length>0;mic.innerHTML=has?SEND:MIC;mic.setAttribute("aria-label",has?"Send":"Voice note");}
+      input.addEventListener("input",sync);sync();
+    }
+
+    /* --- gold waves voice recorder --- */
     var ov=document.createElement("div");ov.id="vrecOverlay";
-    ov.innerHTML='<div id="vrecPanel"><div id="vrecHint">VOICE NOTE &middot; RECORDING</div>'
-      +'<div id="vrecTimer">0:00</div>'
+    ov.innerHTML='<div id="vrecPanel"><div id="vrecHint">VOICE NOTE &middot; RECORDING</div><div id="vrecTimer">0:00</div>'
       +'<div id="vrecMic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>'
       +'<div id="vrecRow"><button class="vrecBtn" id="vrecTrash" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg></button>'
       +'<button class="vrecBtn" id="vrecSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg></button></div>'
@@ -11249,46 +11273,123 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     function fmt(s){var m=Math.floor(s/60),ss=Math.floor(s%60);return m+":"+(ss<10?"0":"")+ss;}
     function cleanup(){if(tick){clearInterval(tick);tick=null;}if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;}}
     function shut(){ov.classList.remove("on");cleanup();}
-    function open(){
-      ov.classList.add("on");t0=Date.now();timerEl.textContent="0:00";
-      tick=setInterval(function(){timerEl.textContent=fmt((Date.now()-t0)/1000);},200);
-      try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-        stream=st;chunks=[];
-        var mt=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(function(x){try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||"";
-        try{mr=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});}catch(e){try{mr=new MediaRecorder(st);}catch(e2){mr=null;}}
-        if(!mr){shut();return;}
-        mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
-        try{mr.start();}catch(e){}
-      }).catch(function(){try{if(window.__ui&&window.__ui.toast)window.__ui.toast("Mic ki permission chahiye");}catch(e){}shut();});}catch(e){shut();}
-    }
-    function send(){
-      var dur=(Date.now()-t0)/1000,m=mr;mr=null;if(!m){shut();return;}
-      m.onstop=function(){
-        if(dur<0.5){shut();return;}
-        var blob=new Blob(chunks,{type:(m.mimeType||"audio/webm").split(";")[0]});
-        var fr=new FileReader();
-        fr.onload=function(){
-          var data=String(fr.result||"");
-          if(data.length>300000){try{if(window.__ui&&window.__ui.toast)window.__ui.toast("Voice note bada hai, chhota rakho");}catch(e){}shut();return;}
-          try{var p=(typeof activeUser!=="undefined"&&activeUser)?activeUser:null,me=(typeof currentUser!=="undefined"&&currentUser)?currentUser:null;
-            if(p&&me){firebase.database().ref(pairPath(p.uid)).push({senderUid:me.uid,text:"\ud83c\udfa4 Voice",att:{kind:"audio",mime:blob.type,data:data,dur:Math.round(dur*10)/10},createdAt:firebase.database.ServerValue.TIMESTAMP});if(window.__playSent)window.__playSent();}
-            else{try{if(window.__ui&&window.__ui.toast)window.__ui.toast("Pehle ek chat kholo");}catch(e){}}
-          }catch(e){}
-          shut();
-        };
-        fr.onerror=function(){shut();};
-        fr.readAsDataURL(blob);
-      };
-      try{m.stop();}catch(e){shut();}
-    }
+    function openRec(){ov.classList.add("on");t0=Date.now();timerEl.textContent="0:00";tick=setInterval(function(){timerEl.textContent=fmt((Date.now()-t0)/1000);},200);
+      try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){stream=st;chunks=[];var mt=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(function(x){try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||"";try{mr=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});}catch(e){try{mr=new MediaRecorder(st);}catch(e2){mr=null;}}if(!mr){shut();return;}mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};try{mr.start();}catch(e){}}).catch(function(){toast("Mic ki permission chahiye");shut();});}catch(e){shut();}}
+    function doSend(){var dur=(Date.now()-t0)/1000,m=mr;mr=null;if(!m){shut();return;}m.onstop=function(){if(dur<0.5){shut();return;}var blob=new Blob(chunks,{type:(m.mimeType||"audio/webm").split(";")[0]});var fr=new FileReader();fr.onload=function(){var data=String(fr.result||"");if(data.length>300000){toast("Voice note bada hai, chhota rakho");shut();return;}try{var p=(typeof activeUser!=="undefined"&&activeUser)?activeUser:null,me=(typeof currentUser!=="undefined"&&currentUser)?currentUser:null;if(p&&me){firebase.database().ref(pairPath(p.uid)).push({senderUid:me.uid,text:"\ud83c\udfa4 Voice",att:{kind:"audio",mime:blob.type,data:data,dur:Math.round(dur*10)/10},createdAt:firebase.database.ServerValue.TIMESTAMP});if(window.__playSent)window.__playSent();}else{toast("Pehle ek chat kholo");}}catch(e){}shut();};fr.onerror=function(){shut();};fr.readAsDataURL(blob);};try{m.stop();}catch(e){shut();}}
     function cancel(){var m=mr;mr=null;if(m){try{m.onstop=null;m.stop();}catch(e){}}shut();}
-    ov.querySelector("#vrecSend").addEventListener("click",send);
+    ov.querySelector("#vrecSend").addEventListener("click",doSend);
     ov.querySelector("#vrecTrash").addEventListener("click",cancel);
     ov.addEventListener("click",function(e){if(e.target===ov)cancel();});
-    btn.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();if(!ov.classList.contains("on"))open();},true);
-    btn.addEventListener("pointerdown",function(e){e.stopImmediatePropagation();},true);
+    /* mic click: text -> send message, empty -> open voice recorder */
+    mic.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();if((input.value||"").trim()){try{form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));}catch(err){}setTimeout(function(){mic.innerHTML=MIC;},50);return;}if(!ov.classList.contains("on"))openRec();},true);
+    mic.addEventListener("pointerdown",function(e){e.stopImmediatePropagation();},true);
   }
   if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>
+<style>
+#attSheet{position:fixed;inset:0;z-index:3250;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.45)}
+#attSheet.on{display:flex}
+#attPanel{background:#171d23;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 44px #000b;animation:attUp .22s ease}
+@keyframes attUp{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
+#attPanel .att-grab{width:40px;height:4px;border-radius:4px;background:#ffffff33;margin:6px auto 16px}
+#attPanel .att-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px}
+#attPanel .att-opt{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;position:relative;padding:0;color:inherit}
+#attPanel .att-ic{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#attPanel .att-ic svg{width:27px;height:27px}
+#attPanel .att-lbl{color:#e7ebf0;font-size:12.5px;white-space:nowrap}
+#attPanel .att-dot{position:absolute;top:1px;right:calc(50% - 32px);width:10px;height:10px;border-radius:50%;background:#ff3b30;border:2px solid #171d23}
+@media (prefers-reduced-motion:reduce){#attPanel{animation:none}}
+</style>
+<script>
+(function(){
+  var S='stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  function ic(d){return '<svg viewBox="0 0 24 24" '+S+'>'+d+'</svg>';}
+  var OPTS=[
+    ["Gallery","#4a9eff",ic('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 16l-5-5L5 21"/>'),1,"gallery"],
+    ["Location","#10b981",ic('<path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>'),1,"location"],
+    ["Contact","#3b82f6",ic('<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>'),1,"contact"],
+    ["Document","#8b5cf6",ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),1,"file"],
+    ["Event","#ec4899",ic('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/>'),1,"soon"],
+    ["AI images","#3b82f6",ic('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14l5-4 4 3M18 3l.7 1.8L20.5 5.5 18.7 6.2 18 8l-.7-1.8L15.5 5.5 17.3 4.8z"/>'),1,"soon"]
+  ];
+  function toast(t){try{if(window.__ui&&window.__ui.toast)window.__ui.toast(t);}catch(e){}}
+  function amClick(label){var bs=document.querySelectorAll('#attMenu button');for(var i=0;i<bs.length;i++){if((bs[i].textContent||'').trim()===label){bs[i].click();return true;}}return false;}
+  function doAct(act){
+    if(act==="gallery"){if(!amClick("Photos"))toast("Gallery");}
+    else if(act==="location"){if(!amClick("Location"))toast("Location");}
+    else if(act==="contact"){if(!amClick("Contact"))toast("Contact");}
+    else if(act==="file"){if(!amClick("File"))toast("File");}
+    else if(act==="camera"){try{if(window.__camMain){window.__camMain();return;}}catch(e){}toast("Camera");}
+    else toast("Ye feature jald aayega");
+  }
+  var sheet=null;
+  function build(){
+    sheet=document.createElement("div");sheet.id="attSheet";
+    var html='<div id="attPanel"><div class="att-grab"></div><div class="att-grid">';
+    OPTS.forEach(function(o,i){
+      html+='<button class="att-opt" type="button" data-i="'+i+'" aria-label="'+o[0]+'">'
+        +'<span class="att-ic" style="background:'+o[1]+'22;color:'+o[1]+'">'+o[2]+'</span>'
+        +(o[3]?'<span class="att-dot"></span>':'')
+        +'<span class="att-lbl">'+o[0]+'</span></button>';
+    });
+    html+='</div></div>';
+    sheet.innerHTML=html;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click",function(e){
+      if(e.target===sheet){sheet.classList.remove("on");return;}
+      var btn=e.target.closest(".att-opt");if(!btn)return;
+      sheet.classList.remove("on");
+      doAct(OPTS[+btn.getAttribute("data-i")][4]);
+    });
+  }
+  function openSheet(){if(!sheet)build();sheet.classList.add("on");}
+  function boot(){
+    var clip=document.querySelector('#messageForm .vc-ic[aria-label="Attach"]');
+    if(!clip){return setTimeout(boot,800);}
+    clip.onclick=function(e){e.preventDefault();e.stopPropagation();openSheet();};
+  }
+  if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>
+<script id="irfSwipeNav">
+(function(){
+  "use strict";
+  var NAV=[null,"callsNavBtn","chatNavBtn","groupsNavBtn"]; // 0=home,1=Calls,2=Messages,3=Groups
+  var cur=0;
+  function closeSections(){
+    try{document.querySelectorAll('.irf-sheet').forEach(function(s){try{s.__close&&s.__close();}catch(e){}});}catch(e){}
+    try{var bk=document.querySelectorAll('.page-head .hbtn');for(var i=bk.length-1;i>=0;i--){if(bk[i].offsetParent!==null){bk[i].click();break;}}}catch(e){}
+  }
+  function goTo(i){
+    i=Math.max(0,Math.min(3,i)); if(i===cur)return;
+    closeSections(); cur=i;
+    if(i>0){var b=document.getElementById(NAV[i]); if(b)setTimeout(function(){try{b.click();}catch(e){}},50);}
+  }
+  function syncBind(){
+    [1,2,3].forEach(function(i){var b=document.getElementById(NAV[i]);if(b&&!b.__sw){b.__sw=1;b.addEventListener("click",function(){cur=i;},true);}});
+    var hb=document.getElementById("homeNavBtn"); if(hb&&!hb.__sw){hb.__sw=1;hb.addEventListener("click",function(){cur=0;},true);}
+    var ref=document.getElementById("refreshBtn"); // refreshing is on home
+  }
+  syncBind(); setInterval(syncBind,2500);
+  function busy(){
+    var cv=document.getElementById("chatView"); if(cv&&!cv.classList.contains("hidden"))return true;
+    if(document.querySelector("#irfCam, #irfanCallOverlay.is-open, #attSheet.on, #vrecOverlay.on"))return true;
+    var sh=document.getElementById("appShell"); if(sh&&sh.classList.contains("hidden"))return true; // not logged in
+    return false;
+  }
+  var x0=0,y0=0,t0=0,tr=false;
+  addEventListener("touchstart",function(e){
+    if(e.touches.length!==1||busy()){tr=false;return;}
+    var t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); tr=true;
+  },{passive:true});
+  addEventListener("touchend",function(e){
+    if(!tr)return; tr=false; if(busy())return;
+    var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
+    if(Date.now()-t0>650)return;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.7)return;
+    if(dx<0)goTo(cur+1); else goTo(cur-1);
+  },{passive:true});
 })();
 </script>
 </body>
