@@ -10889,8 +10889,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     if (navigator.share) opts.push(["more", "More apps", "#8b5cf6", () => navigator.share({ title: "IrfanTalk", text: "Join me on IrfanTalk – free voice talk, chat and calls", url }).catch(() => {})]);
     else opts.push(["more", "More", "#8b5cf6", () => { try { shareInvite(msg || E("div")); } catch (e) { say(url); } }]);
     const w = E("div", "irf-ff-tip"), box = E("div"); w.append(box);
-    const who = c ? (c.n || fmtTel(tel) || mail || "") : "";
-    box.append(E("h3", "", who ? "Invite " + who : "Invite a friend"), E("p", "", "Choose how to send your IrfanTalk link" + (navigator.share ? " · “More apps” has Bluetooth, Gmail, Telegram and others" : "")));
+    /* heading + description text removed — show only the share options */
     const g = E("div", "irf-ff-ways");
     opts.forEach(([k, lb, col, fn]) => { const b = E("button", "irf-ff-way"); b.type = "button"; const i = E("i"); i.style.background = col; i.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + "</svg>"; b.append(i, E("span", "", lb)); b.onclick = () => { w.remove(); fn(); }; g.append(b); });
     box.append(g);
@@ -11427,6 +11426,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 
   function tapGo(idx){
     idx=Math.max(0,Math.min(TABS.length-1,idx));
+    try{document.querySelectorAll('.irf-ff-tip').forEach(function(x){x.remove();});}catch(e){}
     setActive(idx);
     if(idx===0){ cur=0; busy=true; closeAll(); setTimeout(function(){closeAll();busy=false;},260); return; }
     if(idx===cur && sections().length){ return; }
@@ -11458,7 +11458,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     setActive(0);
   }
 
-  function modalOpen(){return !!document.querySelector('#irfCam,#irfanCallOverlay.is-open,#attSheet.on,#vrecOverlay.on,#controlStudioPanel:not(.hidden)');}
+  function modalOpen(){return !!document.querySelector('#irfCam,#irfanCallOverlay.is-open,#attSheet.on,#vrecOverlay.on,#controlStudioPanel:not(.hidden),.irf-ff-tip');}
   function chatOpen(){var c=document.getElementById('chatView');return !!(c&&!c.classList.contains('hidden'));}
   function loggedIn(){var a=document.getElementById('appShell');return !!(a&&!a.classList.contains('hidden'));}
   function navOK(){ return loggedIn() && !chatOpen() && !modalOpen(); }
@@ -11946,6 +11946,58 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   }, 500);
 })();
 
+</script>
+<script id="irfCsHeaderBtn">
+/* Control Studio button got hidden with the old bottom toolbar — expose it in the top header */
+(function(){
+  "use strict";
+  function boot(){
+    try{
+      var settings=document.getElementById("settingsBtn");
+      if(!settings || document.getElementById("csHeaderBtn")) return;
+      if(!document.getElementById("controlStudioBtn")) return;
+      var b=document.createElement("button");
+      b.id="csHeaderBtn"; b.type="button"; b.className="hbtn"; b.title="Control Studio"; b.setAttribute("aria-label","Control Studio");
+      b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
+      b.onclick=function(){ var o=document.getElementById("controlStudioBtn"); if(o){ try{ o.click(); }catch(e){} } };
+      settings.parentNode.insertBefore(b, settings);   // place just before the Settings gear
+    }catch(e){}
+  }
+  if(document.readyState!=="loading") boot(); else document.addEventListener("DOMContentLoaded", boot);
+  setInterval(function(){ try{ if(!document.getElementById("csHeaderBtn")) boot(); }catch(e){} }, 1500);
+})();
+</script>
+<script id="irfHomeBgLongPress">
+/* Easy way to reach Home background: long-press the empty home background */
+(function(){
+  "use strict";
+  var tm=null, sx=0, sy=0;
+  function homeVisible(){
+    var a=document.getElementById("appShell"); if(!a||a.classList.contains("hidden")) return false;
+    var c=document.getElementById("chatView"); if(c&&!c.classList.contains("hidden")) return false;
+    if(document.querySelector(".irf-sheet")) return false;
+    return true;
+  }
+  function interactive(t){
+    return !!(t.closest && t.closest('button,a,input,textarea,select,[role="button"],.channel,.avatar,.list,#usersList,#homeTalkBtn,.chan-title,.search,.irf-ff-tip,#irfTabBar,#vanishCover'));
+  }
+  document.addEventListener("pointerdown", function(e){
+    clearTimeout(tm); tm=null;
+    if(!homeVisible()) return;
+    var t=e.target; if(!t||!t.closest) return;
+    if(interactive(t)) return;
+    if(!t.closest("#appShell")) return;
+    sx=e.clientX; sy=e.clientY;
+    tm=setTimeout(function(){
+      tm=null;
+      try{ if(window.__homeBg) window.__homeBg(); if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
+    }, 600);
+  }, true);
+  function cancel(){ clearTimeout(tm); tm=null; }
+  document.addEventListener("pointermove", function(e){ if(tm && (Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)) cancel(); }, true);
+  document.addEventListener("pointerup", cancel, true);
+  document.addEventListener("pointercancel", cancel, true);
+})();
 </script>
 </body>
 </html>
