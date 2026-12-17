@@ -195,9 +195,7 @@ h2{font-size:20px;font-weight:700;margin:0 0 14px}
   border-radius: 28px;
 }
 
-#welcomeScreen .auth-card {
-  color: #111 !important;
-}
+
 
 #welcomeScreen .auth-card h2 {
   text-align: center;
@@ -216,53 +214,15 @@ h2{font-size:20px;font-weight:700;margin:0 0 14px}
   z-index: 1;
 }
 
-/* Silver microphone logo border */
- 
-#welcomeScreen .logo {
-  border: 3px solid #aeb4bb !important;
-  box-shadow: 0 5px 15px #00000030;
-}
 
-/* Premium silver login card */
- 
-#welcomeScreen .auth-card {
-  background: #fff;
-  border: 2px solid #bfc0c2;
-  box-shadow: 0 10px 28px #00000020;
-}
 
- /* Black buttons with silver borders */
-#welcomeScreen .auth-card button {
-  background: linear-gradient(145deg, #111, #292929);
-  color: #fff;
-  border: 2px solid #bfc0c2;
-  box-shadow: 0 5px 12px #00000025;
-}
+
+
+ 
 
 @media(min-width:600px){.shell{padding-top:28px}}
 
-/* Welcome buttons styling */
-#welcomeScreen .auth-card button {
- 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  height: 30px !important;
-   width: 300px !important;
-padding: 0 !important;
-  text-align: center;
-box-sizing: border-box;
-margin-left: auto;
-margin-right: auto;
-  border-radius: 28px;
- background: #000000;
-color: #ffffff;
-border: 2px solid #aeb4bb !important;
-  box-shadow: 0 5px 12px #00000012;
-  font-size: 12px;
-  font-weight: 700;
-}
+
 
 #welcomeScreen .auth-card button:disabled {
   opacity: 1;
@@ -276,82 +236,110 @@ border: 2px solid #aeb4bb !important;
   line-height: 1.8;
 }
 
-/* ============ PREMIUM DARK + GOLD-GLOW AUTH (login / welcome / signup) ============ */
+/* ============ PREMIUM DARK + GOLD-GLOW AUTH (reference match) ============ */
 #welcomeScreen, #authScreen{
   background:
-    radial-gradient(90% 45% at 50% 0%, rgba(245,205,120,.10), transparent 55%),
-    linear-gradient(180deg,#0e1420,#080b12) !important;
-  color:#f2f4f8 !important;
+    radial-gradient(100% 50% at 50% 0%, rgba(245,205,120,.09), transparent 55%),
+    linear-gradient(180deg,#0f1420,#080b12) !important;
+  color:#f2f4f8 !important; position:relative; overflow:hidden;
 }
-/* logo: force white silhouette + soft gold glow, whatever the theme */
+#welcomeScreen{justify-content:center !important; padding-top:36px !important}
+#authScreen{justify-content:flex-start !important; padding-top:30px !important; padding-bottom:30px !important}
+#welcomeScreen .brand, #welcomeScreen .auth-card,
+#authScreen .brand, #authScreen .auth-card{position:relative; z-index:1}
+/* silver wave */
+.irf-auth-wave{position:absolute; left:0; right:0; bottom:0; width:100%; height:134px; z-index:0; pointer-events:none}
+/* logo: white silhouette + soft gold glow */
 #welcomeScreen .irf-logo, #authScreen .irf-logo{
-  filter:brightness(0) invert(1) drop-shadow(0 0 10px rgba(245,205,120,.45)) !important;
+  filter:drop-shadow(0 0 11px rgba(245,205,120,.45)) !important;
 }
 #welcomeScreen .brand h1, #authScreen .brand h1{color:#fff !important}
 #welcomeScreen .brand h1 span, #authScreen .brand h1 span{color:#f5cd7a !important}
-#welcomeScreen .tag, #authScreen .tag{color:#9aa4b4 !important; letter-spacing:4px !important}
+#welcomeScreen .tag, #authScreen .tag{
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  color:#aab3c2 !important; letter-spacing:5px !important; font-size:12px !important;
+}
+#welcomeScreen .tag::before, #welcomeScreen .tag::after,
+#authScreen .tag::before, #authScreen .tag::after{content:""; height:1px; width:22px; background:rgba(210,190,140,.6)}
 /* glowing glass card */
 #welcomeScreen .auth-card, #authScreen .auth-card{
-  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)) !important;
-  border:1.5px solid rgba(245,200,110,.5) !important;
-  border-radius:26px !important;
-  box-shadow:0 0 0 1px rgba(245,205,120,.12), 0 0 34px -4px rgba(245,205,120,.45), 0 24px 60px -20px #000 !important;
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  max-height:none !important; max-width:360px !important;
-  color:#f2f4f8 !important; padding:24px 20px !important;
+  background:linear-gradient(180deg, rgba(32,38,50,.5), rgba(12,16,24,.62)) !important;
+  border:1.5px solid rgba(245,228,190,.62) !important; border-radius:30px !important;
+  box-shadow:0 0 3px rgba(246,221,160,.85), 0 0 24px rgba(245,205,120,.32),
+             inset 0 1px 0 rgba(255,255,255,.16), 0 22px 54px -22px #000 !important;
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  max-height:none !important; max-width:360px !important; color:#f2f4f8 !important; padding:24px 20px !important;
 }
-#welcomeScreen .auth-card h2, #authScreen .auth-card h2{color:#fff !important; text-align:center; font-size:22px !important}
-/* glassy pill fields with left icons */
+#welcomeScreen .auth-card h2, #authScreen .auth-card h2{color:#fff !important; text-align:center; font-size:24px !important; margin:2px 0 16px !important}
+#authScreen #authTitle:empty{display:none !important}
+/* glassy pill fields with icons + rim light */
 #authScreen .field{
-  background-color:rgba(255,255,255,.05) !important;
-  background-repeat:no-repeat !important;
-  background-position:left 16px center !important;
-  background-size:20px 20px !important;
-  border:1px solid rgba(255,255,255,.14) !important;
-  border-radius:999px !important; color:#f2f4f8 !important;
-  padding:15px 16px 15px 46px !important; margin:9px 0 !important;
+  border:1px solid rgba(252,245,224,.72) !important; border-radius:999px !important;
+  box-shadow:0 1px 10px rgba(0,0,0,.26), inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -10px 16px rgba(0,0,0,.16) !important;
+  color:#f6f8fc !important; padding:16px 16px 16px 48px !important; margin:11px 0 !important;
 }
-#authScreen .field::placeholder{color:#8b93a3 !important}
-#authScreen .field:focus{border-color:#f5cd7a !important; box-shadow:0 0 0 3px rgba(245,205,120,.14) !important}
-#authScreen #emailInput{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23cdd3de%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M3.5%207l8.5%206%208.5-6%27%2F%3E%3C%2Fsvg%3E") !important}
-#authScreen #passwordInput{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23cdd3de%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%2710.5%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M8%2010.5V7a4%204%200%200%201%208%200v3.5%27%2F%3E%3C%2Fsvg%3E") !important}
-#authScreen #nameInput{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23cdd3de%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27%2F%3E%3Cpath%20d%3D%27M4%2020c0-4%203.6-6%208-6s8%202%208%206%27%2F%3E%3C%2Fsvg%3E") !important}
-#authScreen #otpInput{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23cdd3de%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l7%203v5c0%204.4-3%207.6-7%209-4-1.4-7-4.6-7-9V6z%27%2F%3E%3Cpath%20d%3D%27M9%2012l2%202%204-4%27%2F%3E%3C%2Fsvg%3E") !important}
-/* password show/hide eye */
+#authScreen .field::placeholder{color:#e2e8f2 !important; opacity:.92}
+#authScreen .field:focus{border-color:#f5cd7a !important;
+  box-shadow:0 0 0 3px rgba(245,205,120,.18), 0 0 16px rgba(245,205,120,.3), inset 0 1px 0 rgba(255,255,255,.25) !important}
+#authScreen #emailInput{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23eef1f6%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M3.5%207l8.5%206%208.5-6%27%2F%3E%3C%2Fsvg%3E") no-repeat left 16px center, linear-gradient(177deg, rgba(255,255,255,.3), rgba(255,255,255,.09) 50%, rgba(255,255,255,.035)) !important; background-size:20px 20px, 100% 100% !important}
+#authScreen #passwordInput{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23eef1f6%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%2710.5%27%20width%3D%2716%27%20height%3D%2710%27%20rx%3D%272.5%27%2F%3E%3Cpath%20d%3D%27M8%2010.5V7a4%204%200%200%201%208%200v3.5%27%2F%3E%3C%2Fsvg%3E") no-repeat left 16px center, linear-gradient(177deg, rgba(255,255,255,.3), rgba(255,255,255,.09) 50%, rgba(255,255,255,.035)) !important; background-size:20px 20px, 100% 100% !important}
+#authScreen #nameInput{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23eef1f6%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27%2F%3E%3Cpath%20d%3D%27M4%2020c0-4%203.6-6%208-6s8%202%208%206%27%2F%3E%3C%2Fsvg%3E") no-repeat left 16px center, linear-gradient(177deg, rgba(255,255,255,.3), rgba(255,255,255,.09) 50%, rgba(255,255,255,.035)) !important; background-size:20px 20px, 100% 100% !important}
+#authScreen #otpInput{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23eef1f6%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l7%203v5c0%204.4-3%207.6-7%209-4-1.4-7-4.6-7-9V6z%27%2F%3E%3Cpath%20d%3D%27M9%2012l2%202%204-4%27%2F%3E%3C%2Fsvg%3E") no-repeat left 16px center, linear-gradient(177deg, rgba(255,255,255,.3), rgba(255,255,255,.09) 50%, rgba(255,255,255,.035)) !important; background-size:20px 20px, 100% 100% !important}
+/* password eye */
 #authScreen .pw-wrap{position:relative}
-#authScreen .pw-wrap .field{padding-right:48px !important}
-#authScreen .pw-eye{position:absolute; right:10px; top:50%; transform:translateY(-50%);
-  background:none; border:0; padding:6px; color:#aeb6c4; display:flex; cursor:pointer; line-height:0}
+#authScreen .pw-wrap .field{padding-right:50px !important}
+#authScreen .pw-eye{position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  background:none; border:0; padding:6px; color:#cfd6e2; display:flex; cursor:pointer; line-height:0}
 #authScreen .pw-eye svg{width:22px; height:22px}
 #authScreen .pw-eye:focus-visible{outline:2px solid #f5cd7a; border-radius:8px}
-/* buttons: tall gold-rim pills */
+/* buttons: glassy rim-light pills */
 #welcomeScreen .auth-card button, #authScreen .auth-card .btn{
-  height:54px !important; width:100% !important; max-width:none !important; min-width:0 !important;
+  height:58px !important; width:100% !important; max-width:none !important; min-width:0 !important;
   border-radius:999px !important; font-size:16px !important; padding:0 18px !important;
-  display:flex !important; align-items:center; justify-content:center; gap:10px;
-  box-sizing:border-box; margin:9px auto 0 !important; border:0;
+  display:flex !important; align-items:center; justify-content:center; gap:10px; box-sizing:border-box;
+  margin:11px auto 0 !important; color:#fff !important; font-weight:700 !important;
+  background:linear-gradient(177deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 52%, rgba(255,255,255,.02)) !important;
+  border:1px solid rgba(252,245,224,.64) !important;
+  box-shadow:0 2px 12px rgba(0,0,0,.3), inset 0 1.5px 0 rgba(255,255,255,.34), inset 0 -10px 16px rgba(0,0,0,.14) !important;
 }
-/* primary gold CTA = email login / create account */
+#welcomeScreen .auth-card button:hover, #authScreen .auth-card .btn:hover{border-color:rgba(245,210,140,.85) !important}
+/* primary gold CTA = Login / Create account */
 #authScreen #authSubmit{
-  background:linear-gradient(180deg,#f7d388,#e3ad4e) !important; color:#2a1e07 !important;
-  font-weight:800 !important; border:0 !important;
-  box-shadow:0 0 26px -2px rgba(245,205,120,.5), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  background:linear-gradient(177deg, rgba(248,222,152,.46), rgba(228,178,88,.22) 55%, rgba(222,166,72,.15)) !important;
+  border:1.5px solid rgba(248,216,146,.95) !important; color:#fff !important; font-weight:800 !important;
+  box-shadow:0 0 24px rgba(245,205,120,.55), inset 0 1.5px 0 rgba(255,255,255,.42), inset 0 -10px 16px rgba(120,80,10,.2) !important;
 }
-/* ghost / outline buttons */
-#welcomeScreen #welcomeGoogleBtn, #welcomeScreen #welcomeEmailBtn, #welcomeScreen #welcomePhoneBtn, #authScreen #googleBtn, #authScreen #irfLinkBtn{
-  background:rgba(255,255,255,.04) !important; color:#fff !important;
-  border:1px solid rgba(255,255,255,.18) !important; box-shadow:none !important; font-weight:700 !important;
-}
-#welcomeScreen #welcomePhoneBtn:disabled{opacity:.5 !important; cursor:not-allowed}
+#welcomeScreen #welcomePhoneBtn:disabled{opacity:.6 !important; cursor:not-allowed}
 /* footer + links + status */
-#welcomeScreen .auth-foot, #authScreen .auth-foot{color:#9aa4b4 !important}
+#welcomeScreen .auth-foot, #authScreen .auth-foot{color:#aab3c2 !important}
 #welcomeScreen .link, #authScreen .link{color:#f5cd7a !important; text-decoration:none !important; font-weight:700}
 #welcomeScreen .link:hover, #authScreen .link:hover{text-decoration:underline !important}
-#authScreen .status{color:#e0c98f !important; text-align:center}
-/* layout polish: centre welcome, let tall signup scroll from top */
-#welcomeScreen{justify-content:center !important; padding-top:40px !important}
-#welcomeScreen .auth-card{margin:22px auto 0 !important}
-#authScreen{justify-content:flex-start !important; padding-top:34px !important; padding-bottom:34px !important}
+#authScreen .status{color:#e6cf93 !important; text-align:center}
+#welcomeScreen .auth-card, #authScreen .auth-card{margin:22px auto 0 !important}
+
+/* ====== HOME / CHANNELS premium dark + gold ====== */
+#appShell{background:radial-gradient(100% 42% at 50% 0%, rgba(245,205,120,.07), transparent 55%), linear-gradient(180deg,#0f1420,#080b12) !important; color:#eef1f6 !important; position:relative}
+.irf-home-wave{position:fixed; left:0; right:0; bottom:0; width:100%; height:120px; z-index:0; pointer-events:none}
+#appShell #topBar, #appShell #homeMicSection, #appShell #homeVoiceStatusWrap, #appShell #usersView{position:relative; z-index:1}
+#appShell #topBar{background:transparent !important}
+#appShell .hbrand strong{color:#fff !important}
+#appShell .hbrand span{color:#9aa4b4 !important}
+#appShell #topBar .hbtn{color:#e6eaf0 !important}
+#appShell #myAvatar{background:linear-gradient(180deg,#f7d388,#e0a94a) !important; color:#2a1e07 !important; box-shadow:0 0 14px rgba(245,205,120,.4) !important}
+#appShell #usersView{background:linear-gradient(180deg, rgba(32,38,50,.5), rgba(12,16,24,.6)) !important; border:1.5px solid rgba(245,228,190,.4) !important; border-radius:24px !important; box-shadow:0 0 3px rgba(246,221,160,.5), 0 0 20px rgba(245,205,120,.18), 0 18px 44px -20px #000 !important; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px)}
+#appShell .chan-title{color:#fff !important}
+#appShell #usersView .field{background:linear-gradient(177deg, rgba(255,255,255,.14), rgba(255,255,255,.04)) !important; border:1px solid rgba(255,255,255,.16) !important; color:#eef2f8 !important; border-radius:999px !important}
+#appShell #usersView .field::placeholder{color:#aab3c2 !important}
+#appShell #usersView .btn{background:rgba(255,255,255,.06) !important; color:#f5cd7a !important; border:1px solid rgba(255,255,255,.14) !important}
+#appShell #usersView .empty, #appShell .footer-note{color:#9aa4b4 !important}
+#appShell #usersList .row{border-bottom:1px solid rgba(255,255,255,.08) !important}
+#appShell #usersList .avatar{border-radius:50% !important; background:linear-gradient(180deg,#2a3242,#161b26) !important; color:#f5cd7a !important; box-shadow:0 0 0 2px rgba(245,205,120,.75), 0 0 10px rgba(245,205,120,.3) !important}
+#appShell .meta strong{color:#eef2f8 !important}
+#appShell #homeTalkBtn{border-color:#f5cd7a !important; box-shadow:0 0 0 3px rgba(245,205,120,.7), 0 0 40px rgba(245,205,120,.5), 0 12px 28px #00000055 !important}
+#appShell #homeVoiceStatus{color:#cbd3e0 !important}
+#appShell #bottomToolbar{position:relative; z-index:1; border:1px solid rgba(245,228,190,.3) !important; box-shadow:0 0 20px rgba(245,205,120,.14), 0 10px 30px -10px #000 !important}
+#appShell #bottomToolbar button{color:#dfe5ee !important}
+#appShell #controlStudioBtn{border-color:rgba(245,205,120,.7) !important; box-shadow:0 0 16px rgba(245,205,120,.35) !important}
 /* ============ end premium auth ============ */
 
 
@@ -831,7 +819,6 @@ body.show-search #usersView .search{display:flex}
     <div class="tag">VOICE CONNECTS</div>
   </div>
   <div class="auth-card">
-    <h2>Welcome to IrfanTalk</h2>
 
     <button id="welcomeGoogleBtn" type="button" class="btn google full" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">
       <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
@@ -860,6 +847,7 @@ body.show-search #usersView .search{display:flex}
       <span id="welcomeForgotBtn" class="link" role="button" tabindex="0">Forgot password?</span>
     </div>
   </div>
+  <svg class="irf-auth-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#394150"/><stop offset=".28" stop-color="#cdd4df"/><stop offset=".5" stop-color="#f1f4f8"/><stop offset=".72" stop-color="#aab2bf"/><stop offset="1" stop-color="#394150"/></linearGradient></defs><path d="M0 80 C 70 44 140 98 210 72 C 280 48 340 94 400 66 L400 120 L0 120 Z" fill="url(#agW)" opacity=".36"/><path d="M0 88 C 80 54 150 102 220 80 C 290 58 345 94 400 76" fill="none" stroke="url(#agW)" stroke-width="3.2" opacity=".98"/><path d="M0 98 C 90 68 150 106 230 88 C 300 72 350 100 400 88" fill="none" stroke="url(#agW)" stroke-width="1.8" opacity=".62"/></svg>
 </section>
 
 <section id="authScreen" class="auth hidden">
@@ -876,13 +864,13 @@ body.show-search #usersView .search{display:flex}
   </div>
 
   <div class="auth-card">
-    <h2 id="authTitle">Welcome to IrfanTalk</h2>
+    <h2 id="authTitle"></h2>
     <div id="nameWrap" class="hidden">
       <input id="nameInput" class="field" placeholder="Your name" autocomplete="name">
     </div>
     <input id="emailInput" class="field" type="email" placeholder="Email address" autocomplete="email">
     <div class="pw-wrap">
-      <input id="passwordInput" class="field" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password">
+      <input id="passwordInput" class="field" type="password" placeholder="Password" autocomplete="current-password">
       <button id="pwEye" type="button" class="pw-eye" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div id="otpWrap" class="hidden">
@@ -900,8 +888,9 @@ body.show-search #usersView .search{display:flex}
     </div>
     <div id="authStatus" class="status"></div>
   </div>
+  <svg class="irf-auth-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#394150"/><stop offset=".28" stop-color="#cdd4df"/><stop offset=".5" stop-color="#f1f4f8"/><stop offset=".72" stop-color="#aab2bf"/><stop offset="1" stop-color="#394150"/></linearGradient></defs><path d="M0 80 C 70 44 140 98 210 72 C 280 48 340 94 400 66 L400 120 L0 120 Z" fill="url(#agW)" opacity=".36"/><path d="M0 88 C 80 54 150 102 220 80 C 290 58 345 94 400 76" fill="none" stroke="url(#agW)" stroke-width="3.2" opacity=".98"/><path d="M0 98 C 90 68 150 106 230 88 C 300 72 350 100 400 88" fill="none" stroke="url(#agW)" stroke-width="1.8" opacity=".62"/></svg>
 </section>
-<script>(function(){var e=document.getElementById("pwEye"),p=document.getElementById("passwordInput");if(e&&p)e.addEventListener("click",function(){var s=p.type==="password";p.type=s?"text":"password";e.style.color=s?"#f5cd7a":"#aeb6c4";e.setAttribute("aria-label",s?"Hide password":"Show password");});})();</script>
+<script>(function(){var e=document.getElementById("pwEye"),p=document.getElementById("passwordInput");if(e&&p)e.addEventListener("click",function(){var s=p.type==="password";p.type=s?"text":"password";e.style.color=s?"#f5cd7a":"#cfd6e2";e.setAttribute("aria-label",s?"Hide password":"Show password");});var g=document.getElementById("googleBtn");if(g&&!g.querySelector("svg")){g.insertAdjacentHTML("afterbegin",'<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.1h11a9.4 9.4 0 0 1-4.1 6.2v5.3h6.7c3.9-3.6 6-8.9 6-15.3z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.3c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.5A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.8 27.5a12 12 0 0 1 0-7.1v-5.5H5.9a20 20 0 0 0 0 18.1z"/><path fill="#EA4335" d="M24 12.2c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.9 14.9l6.9 5.5c1.6-4.7 6-8.2 11.2-8.2z"/></svg>');g.style.display="flex";g.style.alignItems="center";g.style.justifyContent="center";g.style.gap="10px";}})();</script>
 
 <main id="appShell" class="shell hidden">
 
@@ -1021,6 +1010,7 @@ body.show-search #usersView .search{display:flex}
   </svg>
 </button>
 </section>
+<svg class="irf-home-wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#394150"/><stop offset=".28" stop-color="#cdd4df"/><stop offset=".5" stop-color="#f1f4f8"/><stop offset=".72" stop-color="#aab2bf"/><stop offset="1" stop-color="#394150"/></linearGradient></defs><path d="M0 80 C 70 44 140 98 210 72 C 280 48 340 94 400 66 L400 120 L0 120 Z" fill="url(#agH)" opacity=".36"/><path d="M0 88 C 80 54 150 102 220 80 C 290 58 345 94 400 76" fill="none" stroke="url(#agH)" stroke-width="3.2" opacity=".98"/><path d="M0 98 C 90 68 150 106 230 88 C 300 72 350 100 400 88" fill="none" stroke="url(#agH)" stroke-width="1.8" opacity=".62"/></svg>
 
 <!-- IRFANTALK CONTROL STUDIO -->
 <div id="controlStudioPanel" class="hidden">
@@ -1183,7 +1173,7 @@ const safe = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
 function setAuthMode(mode) {
   authMode = mode;
   const isSignup = mode === "signup";
-  if ($("authTitle")) $("authTitle").textContent = isSignup ? "Create your account" : "Welcome to IrfanTalk";
+  if ($("authTitle")) $("authTitle").textContent = isSignup ? "Create your account" : "";
   if ($("nameWrap")) $("nameWrap").classList.toggle("hidden", !isSignup);
   if ($("otpWrap")) $("otpWrap").classList.toggle("hidden", !isSignup);
   if ($("otpInput")) $("otpInput").value = "";
@@ -9218,7 +9208,7 @@ var QRCode=req("index"),L=req("QRErrorCorrectLevel");window.__qrSvg=function(tex
   /* button on the login screen */
   function addLoginBtn() {
     const g = document.getElementById("googleBtn"); if (!g || document.getElementById("irfLinkBtn")) return;
-    const b = document.createElement("button"); b.type = "button"; b.id = "irfLinkBtn"; b.className = "btn full"; b.style.cssText = "background:rgba(255,255,255,.05)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.18)!important;display:flex;align-items:center;justify-content:center;gap:10px";
+    const b = document.createElement("button"); b.type = "button"; b.id = "irfLinkBtn"; b.className = "btn full"; b.style.cssText = "background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02))!important;color:#fff!important;border:1px solid rgba(240,228,198,.5)!important;display:flex;align-items:center;justify-content:center;gap:10px";
     b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"/></svg><span>Link with phone (QR code)</span>';
     b.onclick = () => window.__linkNew(); g.after(b);
   }
@@ -10151,7 +10141,7 @@ var QRCode=req("index"),L=req("QRErrorCorrectLevel");window.__qrSvg=function(tex
 body.theme-dark .irf-logo,body.dark .irf-logo,body[data-theme="dark"] .irf-logo{background-image:url("${WHT}")}
 #welcomeScreen .logo.irf-logo-box,#authScreen .logo.irf-logo-box,#loginScreen .logo.irf-logo-box,html body section.auth .brand .logo.irf-logo-box{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;width:min(240px,62vw)!important;height:auto!important;border-radius:0!important;margin:0 auto 6px}
 .auth .brand .logo.irf-logo-box .irf-logo{width:100%}
-.auth .irf-logo,#welcomeScreen .irf-logo{background-image:url("${BLK}")!important}
+.auth .irf-logo,#welcomeScreen .irf-logo{background-image:url("${WHT}")!important}
 .hbrand.irf-hb{flex-direction:row!important;align-items:center;gap:8px}
 .hbrand.irf-hb .irf-hbt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .hbrand .irf-logo{width:46px;flex:none}
