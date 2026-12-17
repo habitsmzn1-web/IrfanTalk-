@@ -340,6 +340,27 @@ h2{font-size:20px;font-weight:700;margin:0 0 14px}
 #appShell #bottomToolbar{position:relative; z-index:1; border:1px solid rgba(245,228,190,.3) !important; box-shadow:0 0 20px rgba(245,205,120,.14), 0 10px 30px -10px #000 !important}
 #appShell #bottomToolbar button{color:#dfe5ee !important}
 #appShell #controlStudioBtn{border-color:rgba(245,205,120,.7) !important; box-shadow:0 0 16px rgba(245,205,120,.35) !important}
+
+/* ====== CHAT room premium dark + gold (action buttons keep user-colour) ====== */
+#chatView{background:#0d121c !important}
+#chatView .chat-head{background:linear-gradient(180deg,#141b28,#0e131d) !important; border-bottom:1px solid rgba(245,205,120,.22) !important}
+#chatView #chatAvatar{background:linear-gradient(180deg,#2a3242,#161b26) !important; color:#f5cd7a !important; box-shadow:0 0 0 2px rgba(245,205,120,.7), 0 0 10px rgba(245,205,120,.3) !important}
+#chatView #chatName{color:#fff !important}
+#chatView .chat-head .meta small{color:#9aa4b4 !important}
+#chatView .bubble{background:#242a35 !important; color:#eef2f8 !important; border:1px solid rgba(255,255,255,.06) !important}
+#chatView .bubble.mine{background:rgba(28,34,46,.55) !important; color:#eef2f8 !important; border:1.5px solid rgba(245,205,120,.78) !important}
+#chatView .bubble small{color:#9aa4b4 !important}
+#chatView .bubble.mine small{color:#aab3c2 !important}
+/* reference: minimal header icons (no green circle) + gold mic in composer */
+#chatView .chat-head .icon{background:transparent !important; border:0 !important}
+#chatView #composeMicBtn{background:linear-gradient(180deg,#f7d388,#e0a94a) !important; color:#2a1e07 !important; border:0 !important; border-radius:50% !important; width:44px !important; height:44px !important; display:flex !important; align-items:center; justify-content:center; box-shadow:0 0 16px rgba(245,205,120,.45) !important}
+#chatView #messageForm{background:linear-gradient(180deg,#141b28,#0e131d) !important; border-top:1px solid rgba(245,205,120,.22) !important}
+#chatView #messageInput{background:rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.14) !important; color:#f2f4f8 !important}
+#chatView #messageInput::placeholder{color:#aab3c2 !important}
+#chatView #chatStatus{color:#c9d2e0 !important; background:transparent !important}
+#chatView #walkieStrip{background:#141b28 !important; border-bottom:1px solid rgba(245,205,120,.2) !important}
+#chatView #chatTalkDock small{color:#9aa4b4 !important}
+#chatView #chatTalkBtn{border:2px solid #f5cd7a !important; box-shadow:0 0 0 2px rgba(245,205,120,.4), 0 0 26px rgba(245,205,120,.4) !important}
 /* ============ end premium auth ============ */
 
 
@@ -11316,7 +11337,7 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     }
 
     /* show the ring whenever a talk button is active: pointerdown (instant) + the "ptt-on" class (covers the app's slide-up lock) */
-    var TALK_IDS = ["homeTalkBtn", "chatTalkBtn", "composeMicBtn"]; // NOT controlStudioBtn (it's a tiny floating button; its ring looked like a stray dot)
+    var TALK_IDS = ["homeTalkBtn", "chatTalkBtn"]; // NOT controlStudioBtn (it's a tiny floating button; its ring looked like a stray dot)
     var pressing = false;
     function activeEl() { for (var i = 0; i < TALK_IDS.length; i++) { var el = document.getElementById(TALK_IDS[i]); if (el && el.classList.contains("ptt-on")) return el; } return null; }
     /* ---- slide gestures: slide RIGHT onto the lock icon = hands-free lock; slide LEFT onto the record icon = record & send a voice message ---- */
@@ -11477,6 +11498,88 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
 
 })();
 
+</script>
+<style>
+#vnoteOverlay{position:fixed;inset:0;z-index:3200;display:none;flex-direction:column;justify-content:flex-end;background:rgba(5,8,14,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#vnoteOverlay.on{display:flex}
+#vnotePanel{background:linear-gradient(180deg,#151c2a,#0e131d);border-top:1.5px solid rgba(245,205,120,.45);border-radius:28px 28px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 -12px 44px #000a;animation:vnUp .22s ease}
+@keyframes vnUp{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
+#vnoteHint{color:#9aa4b4;font:700 11.5px/1 system-ui,sans-serif;letter-spacing:3px}
+#vnoteTimer{font:700 20px/1 system-ui,sans-serif;color:#f5cd7a;letter-spacing:1px}
+#vnoteMic{width:116px;height:116px;border-radius:50%;border:3px solid #f5cd7a;background:radial-gradient(circle at 35% 25%,#2a3242,#0d1017);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(245,205,120,.12),0 0 34px rgba(245,205,120,.4)}
+#vnoteMic.rec{animation:vnPulse 1.25s ease-in-out infinite}
+@keyframes vnPulse{0%,100%{box-shadow:0 0 0 6px rgba(245,205,120,.12),0 0 30px rgba(245,205,120,.35)}50%{box-shadow:0 0 0 15px rgba(245,205,120,.05),0 0 48px rgba(245,205,120,.6)}}
+#vnoteMic svg{width:44px;height:44px;color:#f5cd7a}
+#vnoteRow{display:flex;align-items:center;gap:44px;margin-top:2px}
+.vnoteBtn{width:60px;height:60px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#vnoteTrash{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#ff6b6b}
+#vnoteSend{background:linear-gradient(180deg,#f7d388,#e0a94a);color:#2a1e07;box-shadow:0 0 22px rgba(245,205,120,.5)}
+.vnoteBtn svg{width:25px;height:25px}
+.vnoteCap{font-size:11px;color:#8b93a3;margin-top:4px}
+@media (prefers-reduced-motion:reduce){#vnotePanel,#vnoteMic.rec{animation:none!important}}
+</style>
+<script>
+(function(){
+  function boot(){
+    var btn=document.getElementById('composeMicBtn'); if(!btn){return setTimeout(boot,800);}
+    if(btn._vnote)return; btn._vnote=1;
+    var ov=document.createElement('div'); ov.id='vnoteOverlay';
+    ov.innerHTML='<div id="vnotePanel">'
+      +'<div id="vnoteHint">VOICE NOTE &middot; RECORDING</div>'
+      +'<div id="vnoteTimer">0:00</div>'
+      +'<div id="vnoteMic" class="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>'
+      +'<div id="vnoteRow">'
+        +'<button class="vnoteBtn" id="vnoteTrash" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg></button>'
+        +'<button class="vnoteBtn" id="vnoteSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg></button>'
+      +'</div><div class="vnoteCap">Tap send to deliver &middot; trash to cancel</div></div>';
+    document.body.appendChild(ov);
+    var timerEl=ov.querySelector('#vnoteTimer');
+    var mr=null,chunks=[],stream=null,t0=0,tick=null;
+    function fmt(s){var m=Math.floor(s/60),ss=Math.floor(s%60);return m+':'+(ss<10?'0':'')+ss;}
+    function cleanup(){if(tick){clearInterval(tick);tick=null;}if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;}}
+    function shut(){ov.classList.remove('on');cleanup();}
+    function open(){
+      ov.classList.add('on');t0=Date.now();timerEl.textContent='0:00';
+      tick=setInterval(function(){timerEl.textContent=fmt((Date.now()-t0)/1000);},200);
+      try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+        stream=st;chunks=[];
+        var mt=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(function(x){try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||"";
+        try{mr=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});}catch(e){try{mr=new MediaRecorder(st);}catch(e2){mr=null;}}
+        if(!mr){shut();return;}
+        mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        try{mr.start();}catch(e){}
+      }).catch(function(){try{if(window.__ui&&window.__ui.toast)window.__ui.toast('Mic ki permission chahiye');}catch(e){}shut();});}catch(e){shut();}
+    }
+    function send(){
+      var dur=(Date.now()-t0)/1000,m=mr;mr=null;
+      if(!m){shut();return;}
+      m.onstop=function(){
+        if(dur<0.5){shut();return;}
+        var blob=new Blob(chunks,{type:(m.mimeType||'audio/webm').split(';')[0]});
+        var fr=new FileReader();
+        fr.onload=function(){
+          var data=String(fr.result||'');
+          if(data.length>300000){try{if(window.__ui&&window.__ui.toast)window.__ui.toast('Voice note bada hai, thoda chhota rakho');}catch(e){}shut();return;}
+          try{var p=(typeof activeUser!=='undefined'&&activeUser)?activeUser:null,me=(typeof currentUser!=='undefined'&&currentUser)?currentUser:null;
+            if(p&&me){firebase.database().ref(pairPath(p.uid)).push({senderUid:me.uid,text:'\ud83c\udfa4 Voice',att:{kind:'audio',mime:blob.type,data:data,dur:Math.round(dur*10)/10},createdAt:firebase.database.ServerValue.TIMESTAMP});if(window.__playSent)window.__playSent();}
+            else{try{if(window.__ui&&window.__ui.toast)window.__ui.toast('Pehle ek chat kholo');}catch(e){}}
+          }catch(e){}
+          shut();
+        };
+        fr.onerror=function(){shut();};
+        fr.readAsDataURL(blob);
+      };
+      try{m.stop();}catch(e){shut();}
+    }
+    function cancel(){var m=mr;mr=null;if(m){try{m.onstop=null;m.stop();}catch(e){}}shut();}
+    ov.querySelector('#vnoteSend').addEventListener('click',send);
+    ov.querySelector('#vnoteTrash').addEventListener('click',cancel);
+    ov.addEventListener('click',function(e){if(e.target===ov)cancel();});
+    btn.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();if(!ov.classList.contains('on'))open();},true);
+    btn.addEventListener('pointerdown',function(e){e.stopImmediatePropagation();},true);
+  }
+  if(document.readyState!=='loading')boot();else document.addEventListener('DOMContentLoaded',boot);
+})();
 </script>
 </body>
 </html>
