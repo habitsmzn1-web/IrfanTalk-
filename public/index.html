@@ -836,7 +836,7 @@ body.show-search #usersView .search{display:flex}
 
  <!-- CONTACTS -->
 <section id="usersView" class="card" style="padding:18px 12px;">
-  <h2 class="chan-title">Channels</h2>
+  <h2 class="chan-title">Friends</h2>
 
   <div class="search">
     <input id="userSearch" class="field" style="margin:0;"
@@ -979,7 +979,6 @@ body.show-search #usersView .search{display:flex}
   <div id="chatAvatar" class="avatar" aria-hidden="true" style="width:38px;height:38px;border-radius:50%;background:#2b3539;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">U</div>
   <div class="meta" style="display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25;">
     <strong id="chatName" style="font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</strong>
-    <small style="font-size:11.5px;color:#9aa5aa;">IrfanTalk channel</small>
   </div>
 
   <div class="call-actions" style="display:flex;gap:8px;margin-left:auto;align-items:center;flex-shrink:0;">
@@ -1618,14 +1617,10 @@ snap.forEach((child) => {
   if (m.att && window.__attEl) bubble.append(window.__attEl(m));
 
   const meta = document.createElement("small");
-  const senderLabel = isMine ? "You" : (person?.name || "User");
-  const timeLabel = m.createdAt ? (window.__stamp ? window.__stamp(m.createdAt) : new Date(m.createdAt).toLocaleString()) : "";
-  const editedLabel = m.edited ? " · edited" : "";
+  const timeLabel = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  const editedLabel = m.edited ? "edited · " : "";
 
-  meta.textContent =
-    senderLabel +
-    (timeLabel ? " · " + timeLabel : "") +
-    editedLabel;
+  meta.textContent = editedLabel + timeLabel;   // WhatsApp-style: just the time (no "You", no date)
 
   bubble.append(meta);
   if (isMine) { const tk = document.createElement("span"); tk.className = "tick"; tk.dataset.ts = m.createdAt || 0; meta.append(tk); if (window.__tick) window.__tick(tk); }
@@ -1769,7 +1764,7 @@ function setVoiceText(text) {
   ["homeVoiceStatus", "chatTalkLabel"].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = text; });
 }
 function voiceIdleText() {
-  return voiceRoomTarget ? "Channel: " + (window.voiceRoomName || "friend") + " • hold to talk" : "Select a channel first";
+  return voiceRoomTarget ? (window.voiceRoomName || "friend") + " • hold to talk" : "Select a friend first";
 }
 function closeVoicePeers() {
   for (const pc of voicePeers.values()) { try { pc.close(); } catch {} pc._audioEl?.remove(); }
@@ -1876,7 +1871,7 @@ function leaveVoice() {
 }
 
 async function startTalking() {
-  if (!voiceRoomTarget) { setVoiceText("Select a channel first"); return; }
+  if (!voiceRoomTarget) { setVoiceText("Select a friend first"); return; }
   if (!voiceSocket?.connected) { setVoiceText("Voice server is not connected"); return; }
   try {
     const raw = await navigator.mediaDevices.getUserMedia({ audio: window.micConstraints() });
@@ -1886,7 +1881,7 @@ async function startTalking() {
     localVoiceStream = stream;
     const track = stream.getAudioTracks()[0];
     for (const pc of voicePeers.values()) if (pc._tx) await pc._tx.sender.replaceTrack(track);
-    if (talkPressActive) setVoiceText(voicePeers.size ? "🔴 Talking…" : "Your friend is not on this channel");
+    if (talkPressActive) setVoiceText(voicePeers.size ? "🔴 Talking…" : "Your friend is not available");
   } catch (error) {
     setVoiceText("Allow microphone access");
     console.error("Microphone error:", error);
@@ -11470,23 +11465,8 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
     if(navOK() && !busy && sections().length===0 && cur!==0){ cur=0; setActive(0); }
   }
 
-  /* swipe = clean quick switch (no live drag, fully passive, won't fight list/row gestures) */
-  var x0=0,y0=0,t0=0,active=false;
-  addEventListener('touchstart',function(e){
-    active=false;
-    if(e.touches.length!==1||!navOK()||busy)return;
-    var t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();active=true;
-  },{passive:true});
-  addEventListener('touchend',function(e){
-    if(!active)return; active=false;
-    var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0,w=vw();
-    if(dt>500) return;
-    if(Math.abs(dx) < w*0.25) return;
-    if(Math.abs(dx) < Math.abs(dy)*1.8) return;   // must be clearly horizontal (keeps vertical scroll free)
-    var target = dx<0 ? cur+1 : cur-1;
-    target=Math.max(0,Math.min(TABS.length-1,target));
-    if(target!==cur){ try{ tapGo(target); }catch(err){ if(target===0) closeAll(); } }
-  },{passive:true});
+  /* swipe-to-change-tab disabled: it was triggering on ordinary content swipes everywhere.
+     Navigation is now by TAPPING the tabs only (reliable). An edge-only swipe can be re-added on request. */
 
   function boot(){ try{var _rb=document.getElementById('reelsNavBtn'); if(_rb)_rb.remove(); var _rw=document.getElementById('irfReelsWin'); if(_rw){ try{window.__reels&&window.__reels.close&&window.__reels.close();}catch(e){} try{_rw.remove();}catch(e){} } }catch(e){} build(); syncBar(); setInterval(syncBar,500); }
   if(document.readyState!=='loading')boot();
@@ -11991,6 +11971,103 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
   }
   if(document.readyState!=="loading") boot(); else document.addEventListener("DOMContentLoaded", boot);
   setInterval(boot, 1500);
+})();
+</script>
+<style id="irfWhatsBubbles">
+/* WhatsApp-style chat bubbles (overrides the red accent bubbles) */
+#chatView .bubble, body.has-accent #chatView .bubble{
+  background:#202c33!important; color:#e9edef!important; border:0!important;
+  border-radius:9px 9px 9px 2px!important; max-width:82%!important;
+  padding:6px 9px 6px!important; font-weight:400!important; font-size:14.5px!important;
+  line-height:1.35!important; box-shadow:0 1px .5px rgba(0,0,0,.18)!important;
+}
+#chatView .bubble.mine, body.has-accent #chatView .bubble.mine{
+  background:#005c4b!important; color:#e9edef!important; border:0!important;
+  border-radius:9px 9px 2px 9px!important;
+}
+#chatView .bubble small, body.has-accent #chatView .bubble small{
+  display:block!important; text-align:right!important;
+  color:rgba(233,237,239,.55)!important; font-size:11px!important;
+  margin-top:1px!important; line-height:1!important; font-weight:400!important;
+}
+/* ticks left as the app's original (grey sent/delivered, blue read) — only the time text is dimmed above */
+/* light theme variant */
+body:not(.theme-dark) #chatView .bubble, body:not(.theme-dark).has-accent #chatView .bubble{
+  background:#ffffff!important; color:#111b21!important; box-shadow:0 1px .5px rgba(0,0,0,.13)!important;
+}
+body:not(.theme-dark) #chatView .bubble.mine, body:not(.theme-dark).has-accent #chatView .bubble.mine{
+  background:#d9fdd3!important; color:#111b21!important;
+}
+body:not(.theme-dark) #chatView .bubble small{ color:rgba(17,27,33,.45)!important; }
+</style>
+<style id="irfActBubbleCSS">
+#irfActBub{display:none;align-self:flex-start;max-width:72%;background:#202c33;color:#e9edef;
+  border-radius:9px 9px 9px 2px;padding:9px 12px;margin:2px 0;align-items:center;gap:8px;
+  box-shadow:0 1px .5px rgba(0,0,0,.18);font-size:13px}
+#irfActBub.on{display:inline-flex}
+body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
+#irfActBub .irf-act-txt{font-style:italic;opacity:.85}
+#irfActBub .irf-act-dots{display:inline-flex;gap:3px}
+#irfActBub .irf-act-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.35;animation:irfActDot 1.2s infinite}
+#irfActBub .irf-act-dots i:nth-child(2){animation-delay:.2s}
+#irfActBub .irf-act-dots i:nth-child(3){animation-delay:.4s}
+@keyframes irfActDot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+</style>
+<script id="irfActBubble">
+/* Show "typing…" / "recording audio…" as a bubble AFTER the last message (WhatsApp-style). */
+(function(){
+  "use strict";
+  function db(){ try{ return (typeof firebase!=="undefined") ? firebase.database() : null; }catch(e){ return null; } }
+  function meUid(){ try{ return currentUser && currentUser.uid; }catch(e){ return null; } }
+  function peerUid(){ try{ return activeUser && activeUser.uid; }catch(e){ return null; } }
+  function chatOpen(){ var c=document.getElementById("chatView"); return !!(c && !c.classList.contains("hidden")); }
+  function peerTyping(){ var el=document.getElementById("chatStatus"); return !!(el && el.dataset && el.dataset.typing==="1"); }
+
+  function showBubble(text){
+    var m=document.getElementById("messages"); if(!m) return;
+    var b=document.getElementById("irfActBub");
+    if(!b){ b=document.createElement("div"); b.id="irfActBub";
+      b.innerHTML='<span class="irf-act-txt"></span><span class="irf-act-dots"><i></i><i></i><i></i></span>'; }
+    b.querySelector(".irf-act-txt").textContent=text;
+    if(b.parentNode!==m || m.lastChild!==b) m.appendChild(b);   // keep it as the LAST item
+    if(!b.classList.contains("on")){ b.classList.add("on"); try{ m.scrollTop=m.scrollHeight; }catch(e){} }
+  }
+  function hideBubble(){ var b=document.getElementById("irfActBub"); if(b) b.classList.remove("on"); }
+
+  /* ---- broadcast MY recording so the peer sees it (best-effort: while the mic button is held) ---- */
+  var recWriteRef=null, recTimer=0, recOn=false;
+  function recSend(){ var d=db(),me=meUid(),p=peerUid(); if(!d||!me||!p) return;
+    try{ var r=d.ref("recording/"+p+"/"+me); recWriteRef=r; r.set(Date.now()); try{r.onDisconnect().remove();}catch(e){} }catch(e){} }
+  function recStart(){ if(recOn) return; recOn=true; recSend(); recTimer=setInterval(recSend,2500); }
+  function recStop(){ clearInterval(recTimer); recTimer=0; recOn=false; if(recWriteRef){ try{recWriteRef.remove();}catch(e){} recWriteRef=null; } }
+  window.__irfRec=function(on){ on?recStart():recStop(); };   // the recorder can call this too
+  function wireMic(){
+    var mic=document.getElementById("composeMicBtn"); if(mic && !mic.__actWired){ mic.__actWired=1;
+      mic.addEventListener("pointerdown",recStart,true); }
+    if(!window.__actRecUp){ window.__actRecUp=1;
+      ["pointerup","pointercancel"].forEach(function(ev){ document.addEventListener(ev,recStop,true); }); }
+  }
+
+  /* ---- listen for PEER recording: recording/<me>/<peer> ---- */
+  var recRef=null, recKey="";
+  window.__peerRec=false;
+  function bindRec(){
+    var d=db(),me=meUid(),p=peerUid(),key=(me||"")+"|"+(p||"");
+    if(key===recKey) return; recKey=key;
+    if(recRef){ try{recRef.off();}catch(e){} recRef=null; }
+    if(!d||!me||!p) return;
+    recRef=d.ref("recording/"+me+"/"+p);
+    recRef.on("value",function(s){ var ts=s.val()||0; window.__peerRec=!!(ts && (Date.now()-ts)<6000); }, function(){});
+  }
+
+  function tick(){
+    wireMic(); bindRec();
+    if(!chatOpen()){ hideBubble(); return; }
+    if(window.__peerRec) showBubble("recording audio");
+    else if(peerTyping()) showBubble("typing");
+    else hideBubble();
+  }
+  setInterval(tick, 500);
 })();
 </script>
 </body>
