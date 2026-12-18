@@ -10365,13 +10365,17 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
       c.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === "accent" ? v === "accent" : (hex(v) || RED) === b.dataset.c && v !== "accent"));
       const isCustom = !!hex(v) && !PRESETS.some((p) => p[1] === hex(v));
       pick.parentElement.classList.toggle("on", isCustom);
-      pick.value = hex(v) || C;
+      pick.value = hex(v) || (/^#[0-9a-f]{6}$/i.test(C) ? C : BLACK);
+      const php = c.querySelector('[data-cph="pick"]'); if (php) php.classList.toggle("on", v === "photo");
     };
     const set = (v) => { put(v === RED ? "" : v); last = null; apply(); show(); };
     show();
     if (lock) { c.onclick = () => window.__plus && window.__plus.show("tapcolor"); return c; }
     c.querySelectorAll("[data-c]").forEach((b) => { b.onclick = () => set(b.dataset.c); });
     pick.oninput = () => set(pick.value.toLowerCase());
+    const phPick = c.querySelector('[data-cph="pick"]'), phRm = c.querySelector('[data-cph="rm"]');
+    if (phPick) phPick.onclick = () => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f); img.onload = () => { try { const mw = 460, sc = Math.min(1, mw / img.width), w = Math.round(img.width * sc), hh = Math.round(img.height * sc); const cv = document.createElement("canvas"); cv.width = w; cv.height = hh; cv.getContext("2d").drawImage(img, 0, 0, w, hh); URL.revokeObjectURL(u); const d = cv.toDataURL("image/jpeg", 0.8); try { localStorage.setItem("irfBtnPhoto", d); } catch (e) {} set("photo"); } catch (e) {} }; img.onerror = () => URL.revokeObjectURL(u); img.src = u; }; inp.click(); };
+    if (phRm) phRm.onclick = () => { try { localStorage.removeItem("irfBtnPhoto"); } catch (e) {} if (get(KEY) === "photo") set(""); else { apply(); show(); } };
     return c;
   }
   function scan() {
@@ -10414,6 +10418,8 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
     if (!plus()) return BLACK;
     const v = get(KEY);
     if (v === "accent") return hex(get("irfAccent")) || BLACK;
+    if (v === "clear") return "clear";
+    if (v === "photo") return get("irfBtnPhoto") ? "photo" : BLACK;
     return hex(v) || BLACK;
   }
   const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
@@ -10430,7 +10436,9 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
 
   function paint(el, C) {
     const s = el.style;
-    if (!el.__bc) el.__bc = { bg: s.getPropertyValue("background-color"), bgp: s.getPropertyPriority("background-color"), bi: s.getPropertyValue("background-image"), bip: s.getPropertyPriority("background-image"), c: s.getPropertyValue("color"), cp: s.getPropertyPriority("color"), grad: el.__bcGrad };
+    if (!el.__bc) el.__bc = { bg: s.getPropertyValue("background-color"), bgp: s.getPropertyPriority("background-color"), bi: s.getPropertyValue("background-image"), bip: s.getPropertyPriority("background-image"), c: s.getPropertyValue("color"), cp: s.getPropertyPriority("color"), grad: el.__bcGrad, bd: s.getPropertyValue("border"), bdp: s.getPropertyPriority("border"), bf: s.getPropertyValue("backdrop-filter") };
+    if (C === "clear") { s.setProperty("background-image","none","important"); s.setProperty("background-color","rgba(255,255,255,0.16)","important"); s.setProperty("backdrop-filter","blur(10px)","important"); s.setProperty("-webkit-backdrop-filter","blur(10px)","important"); if (el.tagName !== "SECTION") s.setProperty("color","#fff","important"); el.setAttribute("data-irf-bc",""); painted.add(el); return; }
+    if (C === "photo") { const ph = get("irfBtnPhoto"); if (ph) { s.setProperty("background-image",'url("'+ph+'")',"important"); s.setProperty("background-size","cover","important"); s.setProperty("background-position","center","important"); s.setProperty("background-color","#111","important"); if (el.tagName !== "SECTION") s.setProperty("color","#fff","important"); el.setAttribute("data-irf-bc",""); } painted.add(el); return; }
     const ink = lum(C) > 0.55 ? "#111" : "#fff";
     if (el.__bc.grad) s.setProperty("background-image", "radial-gradient(circle at 35% 25%," + mix(C, "#ffffff", 0.25) + "," + C + " 60%," + mix(C, "#000000", 0.45) + ")", "important");
     s.setProperty("background-color", C, "important");
@@ -10445,7 +10453,8 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
   function unpaint(el) {
     const o = el.__bc, s = el.style; if (!o) return;
     const back = (p, v, pr) => { if (v) s.setProperty(p, v, pr); else s.removeProperty(p); };
-    back("background-color", o.bg, o.bgp); if (o.grad) back("background-image", o.bi, o.bip); back("color", o.c, o.cp);   /* never wipe a photo set on an avatar meanwhile */
+    back("background-color", o.bg, o.bgp); back("background-image", o.bi, o.bip); back("color", o.c, o.cp);
+    s.removeProperty("backdrop-filter"); s.removeProperty("-webkit-backdrop-filter"); if (o.bf) s.setProperty("backdrop-filter", o.bf);
     el.querySelectorAll("svg.irf-bc-inv").forEach((sv) => sv.classList.remove("irf-bc-inv"));
     el.removeAttribute("data-irf-bc"); delete el.__bc; painted.delete(el); el.__bcChk = "";
   }
@@ -10469,14 +10478,7 @@ body.theme-dark #irfTcCard{background:#1f2326;border-color:#333}`;
       else if (darkGrad(cs.backgroundImage)) { el.__bcGrad = true; paint(el, cur); }
     });
   }
-  function applyGlass(){
-    var on=false; try{on=plus()&&get(KEY)==="clear";}catch(e){}
-    var st=document.getElementById("irfBtnGlass");
-    if(on){ if(!st){st=document.createElement("style");st.id="irfBtnGlass";document.head.appendChild(st);}
-      st.textContent='.hbtn,#bottomToolbar,#controlStudioBtn,#composeMicBtn,#homeTalkBtn,.dial,#usersList .avatar,.rav,#icAv,#chatAvatar,#myAvatar,.irf-ff-main{background-color:rgba(255,255,255,.16)!important;background-image:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;box-shadow:0 4px 16px rgba(0,0,0,.2)!important}'
-        +'.hbtn svg,#composeMicBtn svg,#homeTalkBtn svg,.dial svg,#usersList .avatar svg{stroke:#fff!important}';
-    } else if(st){ st.textContent=""; }
-  }
+  function applyGlass(){ var st=document.getElementById("irfBtnGlass"); if(st)st.remove(); }
   function apply() {
     applyGlass();
     const early = document.getElementById("irfBcEarly"); if (early) early.remove();   /* removed and repainted in the same moment, so no frame is drawn in between */   /* the start-up colour is replaced by the real painting */
@@ -10521,7 +10523,8 @@ body.theme-dark #irfBcCard{background:#1f2326;border-color:#333}
     if (lock) c.classList.add("irf-lock");
     c.innerHTML = '<div class="bc-top"><span>Button colour' + (lock ? " ★" : "") + '</span><span class="bc-pv" aria-hidden="true">' + ICS.map((d) => '<i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg></i>").join("") + "</span></div>" +
       '<div class="bc-sw" role="group" aria-label="Button colours">' + PRESETS.map(([n, v]) => '<button type="button" data-c="' + v + '" title="' + n + '" aria-label="' + n + '" style="background:' + v + '"></button>').join("") + "</div>" +
-      '<div class="bc-row"><button type="button" data-c="accent">Same as Accent</button><label>Custom <input type="color" aria-label="Custom button colour"></label></div>';
+      '<div class="bc-row"><button type="button" data-c="accent">Same as Accent</button><label>Custom <input type="color" aria-label="Custom button colour"></label></div>' +
+      '<div class="bc-row"><button type="button" data-cph="pick">\uD83D\uDCF7 Photo in buttons</button><button type="button" data-cph="rm">Remove photo</button></div>';
     const pick = c.querySelector("input[type=color]");
     const show = () => {
       const v = lock ? "" : get(KEY), C = lock ? BLACK : colour();
@@ -10529,13 +10532,17 @@ body.theme-dark #irfBcCard{background:#1f2326;border-color:#333}
       c.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b.dataset.c === "accent" ? v === "accent" : b.dataset.c === "clear" ? v === "clear" : (hex(v) || BLACK) === b.dataset.c && v !== "accent"));
       const isCustom = !!hex(v) && !PRESETS.some((p) => p[1] === hex(v));
       pick.parentElement.classList.toggle("on", isCustom);
-      pick.value = hex(v) || C;
+      pick.value = hex(v) || (/^#[0-9a-f]{6}$/i.test(C) ? C : BLACK);
+      const php = c.querySelector('[data-cph="pick"]'); if (php) php.classList.toggle("on", v === "photo");
     };
     const set = (v) => { put(v === BLACK ? "" : v); apply(); show(); };
     show();
     if (lock) { c.onclick = () => window.__plus && window.__plus.show("btncolor"); return c; }
     c.querySelectorAll("[data-c]").forEach((b) => { b.onclick = () => set(b.dataset.c); });
     pick.oninput = () => set(pick.value.toLowerCase());
+    const phPick = c.querySelector('[data-cph="pick"]'), phRm = c.querySelector('[data-cph="rm"]');
+    if (phPick) phPick.onclick = () => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f); img.onload = () => { try { const mw = 460, sc = Math.min(1, mw / img.width), w = Math.round(img.width * sc), hh = Math.round(img.height * sc); const cv = document.createElement("canvas"); cv.width = w; cv.height = hh; cv.getContext("2d").drawImage(img, 0, 0, w, hh); URL.revokeObjectURL(u); const d = cv.toDataURL("image/jpeg", 0.8); try { localStorage.setItem("irfBtnPhoto", d); } catch (e) {} set("photo"); } catch (e) {} }; img.onerror = () => URL.revokeObjectURL(u); img.src = u; }; inp.click(); };
+    if (phRm) phRm.onclick = () => { try { localStorage.removeItem("irfBtnPhoto"); } catch (e) {} if (get(KEY) === "photo") set(""); else { apply(); show(); } };
     return c;
   }
   function addCard() {
@@ -12258,6 +12265,8 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
     /* extra element selectors raise specificity above their 2-id rules */
     if(chat) css+='html body #chatView #messages#messages{background-image:url("'+chat+'")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#0b0b0c!important}';
     if(home) css+='html body #appShell.shell.shell{background-image:url("'+home+'")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}';
+    /* home wallpaper also shows (subtly) behind Calls/Chat/Groups/Settings sheets, kept readable */
+    if(home) css+='html body.irf-homebg .irf-sheet>*{position:relative;z-index:1}html body.irf-homebg .irf-sheet::before{content:"";position:absolute;inset:0;background-image:url("'+home+'")!important;background-size:cover!important;background-position:center!important;opacity:.22;pointer-events:none;z-index:0}';
     st.textContent=css;
     /* belt-and-suspenders: inline on the live elements (inline !important beats any stylesheet) */
     try{var m=document.getElementById("messages");
