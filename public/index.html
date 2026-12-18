@@ -12338,6 +12338,11 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
 body.irf-homebg .irf-sres-card,body.irf-homebg .page-body .menu-row,body.irf-homebg .card,body.irf-homebg .hero,body.irf-homebg .page-head,body.irf-homebg .icon,body.irf-homebg #irfBcCard,body.irf-homebg .dc-card,body.irf-homebg #actSheet>div{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}
 body.irf-homebg .irf-sres-card .menu-row,body.irf-homebg .page-body .menu-row{border-bottom:1px solid rgba(0,0,0,.10)!important;border-radius:0!important}
 body.theme-dark.irf-homebg .irf-sres-card .menu-row,body.theme-dark.irf-homebg .page-body .menu-row{border-bottom:1px solid rgba(255,255,255,.12)!important}
+/* no-cards: chat bubbles become glass too (readable) */
+#chatView .bubble{background:rgba(14,18,22,.50)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+body.has-accent #chatView .bubble.mine,#chatView .bubble.mine{background:rgba(0,120,95,.48)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+#chatView .bubble small,#chatView .bubble.mine small{color:rgba(255,255,255,.82)!important}
+#messages .bubble.big-emoji{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important}
 /* section labels (CHATS, CALLS & VOICE...) readable over wallpaper */
 body.irf-homebg .page-body>div[style*="uppercase"]{text-shadow:0 1px 3px rgba(0,0,0,.35)}
 body.irf-homebg #usersView{background:transparent!important;box-shadow:none!important;border:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
