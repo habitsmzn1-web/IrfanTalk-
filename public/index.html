@@ -12165,5 +12165,76 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
 #vrBar.on #vrLock{display:flex}
 #vrBar.locked #vrLock{display:none}
 </style>
+<script id="irfBgPhoto">
+/* Photo backgrounds for Chat wallpaper AND Home background (with apply) */
+(function(){
+  "use strict";
+  function toast(t){try{window.__ui&&window.__ui.toast&&window.__ui.toast(t);}catch(e){}}
+  function applyBg(){
+    var st=document.getElementById("irfBgPhotoApply");
+    if(!st){st=document.createElement("style");st.id="irfBgPhotoApply";document.head.appendChild(st);}
+    var chat=""; var home="";
+    try{chat=localStorage.getItem("irfWpImg")||"";}catch(e){}
+    try{home=localStorage.getItem("irfHomeBgImg")||"";}catch(e){}
+    var css="";
+    if(chat) css+='#chatView #messages{background-image:url("'+chat+'")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#0b0b0c!important}';
+    if(home) css+='#appShell.shell{background-image:url("'+home+'")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}';
+    st.textContent=css;
+  }
+  window.__irfBgApply=applyBg;
+  applyBg(); if(document.readyState!=="loading")applyBg(); else document.addEventListener("DOMContentLoaded",applyBg);
+  setInterval(applyBg,1500);
+
+  /* pick a photo, downscale, store under key */
+  function pick(key,done){
+    var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+    inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;
+      var img=new Image(),url=URL.createObjectURL(f);
+      img.onload=function(){try{
+        var mw=1280,sc=Math.min(1,mw/img.width),w=Math.round(img.width*sc),hh=Math.round(img.height*sc);
+        var c=document.createElement("canvas");c.width=w;c.height=hh;c.getContext("2d").drawImage(img,0,0,w,hh);
+        URL.revokeObjectURL(url);
+        var data=c.toDataURL("image/jpeg",0.72);
+        try{localStorage.setItem(key,data);}catch(e){toast("Photo bahut badi hai, chhoti chuno");return;}
+        applyBg();if(done)done();
+      }catch(e){toast("Photo set nahi hui");}};
+      img.onerror=function(){URL.revokeObjectURL(url);toast("Photo padhi nahi gayi");};
+      img.src=url;
+    };
+    inp.click();
+  }
+  function row(txt){var b=document.createElement("button");b.type="button";b.className="menu-row";b.textContent=txt;return b;}
+
+  /* ---- Chat wallpaper: colours + photo ---- */
+  window.__wallpaper=function(){
+    var s=window.__sheet("Chat wallpaper"),box=s.box;
+    var colors=[["Default",""],["Midnight","#0b1220"],["Forest","#0f1f17"],["Plum","#1d1226"],["Slate","#2a2f36"],["Light","#e9edf0"]];
+    function draw(){
+      box.replaceChildren();
+      var ph=row("\uD83D\uDCF7  Choose photo from phone");ph.onclick=function(){pick("irfWpImg",function(){try{localStorage.removeItem("irfWp");}catch(e){}if(window.__irfApply)window.__irfApply();draw();});};box.append(ph);
+      if((localStorage.getItem("irfWpImg")||"")){var rm=row("\u2715  Remove photo");rm.onclick=function(){try{localStorage.removeItem("irfWpImg");}catch(e){}applyBg();draw();};box.append(rm);}
+      colors.forEach(function(o){var b=row(o[0]+(((localStorage.getItem("irfWp")||"")===o[1]&&!localStorage.getItem("irfWpImg"))?"  \u2713":""));
+        b.onclick=function(){if(o[1])localStorage.setItem("irfWp",o[1]);else localStorage.removeItem("irfWp");try{localStorage.removeItem("irfWpImg");}catch(e){}applyBg();if(window.__irfApply)window.__irfApply();draw();};box.append(b);});
+    }
+    draw();
+  };
+
+  /* ---- Home background: add photo options to the existing picker ---- */
+  var origHome=window.__homeBg;
+  window.__homeBg=function(){
+    if(typeof origHome==="function")origHome();
+    setTimeout(function(){
+      var body=document.querySelector("#irfHbSheet .hb-body");if(!body||body.querySelector("#irfHbPhotoRow"))return;
+      var wrap=document.createElement("div");wrap.id="irfHbPhotoRow";wrap.style.cssText="display:flex;gap:10px;flex-wrap:wrap";
+      var ph=document.createElement("button");ph.type="button";ph.textContent="\uD83D\uDCF7 Choose photo";ph.style.cssText="flex:1;min-width:130px;min-height:44px;border-radius:12px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-weight:600";
+      ph.onclick=function(){pick("irfHomeBgImg",function(){try{localStorage.removeItem("irfHomeBg");if(window.__irfApply)window.__irfApply();}catch(e){}});};
+      var rm=document.createElement("button");rm.type="button";rm.textContent="Remove photo";rm.style.cssText=ph.style.cssText;
+      rm.onclick=function(){try{localStorage.removeItem("irfHomeBgImg");}catch(e){}applyBg();};
+      wrap.append(ph,rm);
+      var grid=body.querySelector("#hbGrid");if(grid&&grid.parentNode)grid.parentNode.insertBefore(wrap,grid.nextSibling);else body.appendChild(wrap);
+    },60);
+  };
+})();
+</script>
 </body>
 </html>
