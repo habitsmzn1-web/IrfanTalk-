@@ -12266,7 +12266,7 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
     if(chat) css+='html body #chatView #messages#messages{background-image:url("'+chat+'")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#0b0b0c!important}';
     if(home) css+='html body #appShell.shell.shell{background-image:url("'+home+'")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}';
     /* home wallpaper also shows (subtly) behind Calls/Chat/Groups/Settings sheets, kept readable */
-    if(home) css+='html body.irf-homebg .irf-sheet>*{position:relative;z-index:1}html body.irf-homebg .irf-sheet::before{content:"";position:absolute;inset:0;background-image:url("'+home+'")!important;background-size:cover!important;background-position:center!important;opacity:.22;pointer-events:none;z-index:0}';
+    if(home) css+='html body.irf-homebg .irf-sheet>*{position:relative;z-index:1}html body.irf-homebg .irf-sheet::before{content:"";position:absolute;inset:0;background-image:url("'+home+'")!important;background-size:cover!important;background-position:center!important;opacity:.33;pointer-events:none;z-index:0}';
     st.textContent=css;
     /* belt-and-suspenders: inline on the live elements (inline !important beats any stylesheet) */
     try{var m=document.getElementById("messages");
@@ -12332,6 +12332,13 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
 })();
 </script>
 <style id="irfHomeCardCSS">
+/* blue ticks everywhere */
+#messages .tick,#messages .tick.read,body.has-accent #chatView .bubble.mine .tick{color:#34b7f1!important}
+/* frosted translucent cards when a home wallpaper is set (readable, shows wallpaper) */
+body.irf-homebg .page-body .menu-row,body.irf-homebg .card,body.irf-homebg .hero,body.irf-homebg .page-head,body.irf-homebg .icon,body.irf-homebg #irfBcCard,body.irf-homebg #actSheet>div{background:rgba(255,255,255,.40)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.30)!important}
+body.theme-dark.irf-homebg .page-body .menu-row,body.theme-dark.irf-homebg .card,body.theme-dark.irf-homebg .hero,body.theme-dark.irf-homebg .page-head,body.theme-dark.irf-homebg .icon,body.theme-dark.irf-homebg #irfBcCard,body.theme-dark.irf-homebg #actSheet>div{background:rgba(18,22,26,.48)!important;border-color:rgba(255,255,255,.14)!important}
+/* section labels (CHATS, CALLS & VOICE...) readable over wallpaper */
+body.irf-homebg .page-body>div[style*="uppercase"]{text-shadow:0 1px 3px rgba(0,0,0,.35)}
 body.irf-homebg #usersView{background:transparent!important;box-shadow:none!important;border:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.irf-homebg #usersView .chan-title{color:#fff!important;text-shadow:0 1px 5px rgba(0,0,0,.78)!important}
 body.irf-homebg #usersList strong{color:#fff!important;text-shadow:0 1px 5px rgba(0,0,0,.82)!important}
