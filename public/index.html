@@ -11257,28 +11257,77 @@ html body:has(#appShell.hidden) #controlStudioBtn,html body:has(#irfProEd) #cont
       input.addEventListener("input",sync);sync();
     }
 
-    /* --- gold waves voice recorder --- */
-    var ov=document.createElement("div");ov.id="vrecOverlay";
-    ov.innerHTML='<div id="vrecPanel"><div id="vrecHint">VOICE NOTE &middot; RECORDING</div><div id="vrecTimer">0:00</div>'
-      +'<div id="vrecMic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div>'
-      +'<div id="vrecRow"><button class="vrecBtn" id="vrecTrash" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></svg></button>'
-      +'<button class="vrecBtn" id="vrecSend" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg></button></div>'
-      +'<div class="vrecCap">Send bhejne ke liye &middot; trash cancel</div></div>';
-    document.body.appendChild(ov);
-    var timerEl=ov.querySelector("#vrecTimer"),mr=null,chunks=[],stream=null,t0=0,tick=null;
+    /* --- WhatsApp-style HOLD-to-record voice note --- */
+    var mr=null,chunks=[],stream=null,t0=0,tick=null,recording=false,locked=false,willCancel=false,sx=0,sy=0;
+    var bar=document.createElement("div");bar.id="vrBar";
+    bar.innerHTML='<div id="vrLock"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>'
+      +'<span id="vrDot"></span><span id="vrTime">0:00</span>'
+      +'<span id="vrSlide">\u2039 slide to cancel</span>'
+      +'<div id="vrLockedBtns"><button type="button" id="vrCancel">Cancel</button><button type="button" id="vrSend">Send \u27a4</button></div>';
+    document.body.appendChild(bar);
+    var timeEl=bar.querySelector("#vrTime"),slideEl=bar.querySelector("#vrSlide"),lockedBtns=bar.querySelector("#vrLockedBtns");
     function fmt(s){var m=Math.floor(s/60),ss=Math.floor(s%60);return m+":"+(ss<10?"0":"")+ss;}
     function cleanup(){if(tick){clearInterval(tick);tick=null;}if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}stream=null;}}
-    function shut(){ov.classList.remove("on");cleanup();}
-    function openRec(){ov.classList.add("on");t0=Date.now();timerEl.textContent="0:00";tick=setInterval(function(){timerEl.textContent=fmt((Date.now()-t0)/1000);},200);
-      try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){stream=st;chunks=[];var mt=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(function(x){try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||"";try{mr=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});}catch(e){try{mr=new MediaRecorder(st);}catch(e2){mr=null;}}if(!mr){shut();return;}mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};try{mr.start();}catch(e){}}).catch(function(){toast("Mic ki permission chahiye");shut();});}catch(e){shut();}}
-    function doSend(){var dur=(Date.now()-t0)/1000,m=mr;mr=null;if(!m){shut();return;}m.onstop=function(){if(dur<0.5){shut();return;}var blob=new Blob(chunks,{type:(m.mimeType||"audio/webm").split(";")[0]});var fr=new FileReader();fr.onload=function(){var data=String(fr.result||"");if(data.length>300000){toast("Voice note bada hai, chhota rakho");shut();return;}try{var p=(typeof activeUser!=="undefined"&&activeUser)?activeUser:null,me=(typeof currentUser!=="undefined"&&currentUser)?currentUser:null;if(p&&me){firebase.database().ref(pairPath(p.uid)).push({senderUid:me.uid,text:"\ud83c\udfa4 Voice",att:{kind:"audio",mime:blob.type,data:data,dur:Math.round(dur*10)/10},createdAt:firebase.database.ServerValue.TIMESTAMP});if(window.__playSent)window.__playSent();}else{toast("Pehle ek chat kholo");}}catch(e){}shut();};fr.onerror=function(){shut();};fr.readAsDataURL(blob);};try{m.stop();}catch(e){shut();}}
-    function cancel(){var m=mr;mr=null;if(m){try{m.onstop=null;m.stop();}catch(e){}}shut();}
-    ov.querySelector("#vrecSend").addEventListener("click",doSend);
-    ov.querySelector("#vrecTrash").addEventListener("click",cancel);
-    ov.addEventListener("click",function(e){if(e.target===ov)cancel();});
-    /* mic click: text -> send message, empty -> open voice recorder */
-    mic.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();if((input.value||"").trim()){try{form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));}catch(err){}setTimeout(function(){mic.innerHTML=MIC;},50);return;}if(!ov.classList.contains("on"))openRec();},true);
-    mic.addEventListener("pointerdown",function(e){e.stopImmediatePropagation();},true);
+    function hideBar(){bar.classList.remove("on","cancel","locked");recording=false;locked=false;willCancel=false;try{window.__irfRec&&window.__irfRec(false);}catch(e){}}
+    function startRec(){
+      if(recording)return;recording=true;locked=false;willCancel=false;
+      bar.classList.add("on");bar.classList.remove("cancel","locked");slideEl.textContent="\u2039 slide to cancel";
+      t0=Date.now();timeEl.textContent="0:00";tick=setInterval(function(){timeEl.textContent=fmt((Date.now()-t0)/1000);},200);
+      try{window.__irfRec&&window.__irfRec(true);}catch(e){}
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+        if(!recording){try{st.getTracks().forEach(function(t){t.stop();});}catch(e){}return;}
+        stream=st;chunks=[];
+        var mt=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(function(x){try{return MediaRecorder.isTypeSupported(x);}catch(e){return false;}})||"";
+        try{mr=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});}catch(e){try{mr=new MediaRecorder(st);}catch(e2){mr=null;}}
+        if(!mr){hideBar();cleanup();return;}
+        mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        try{mr.start();}catch(e){}
+      }).catch(function(){toast("Mic ki permission chahiye");hideBar();cleanup();});
+    }
+    function sendRec(){
+      var dur=(Date.now()-t0)/1000,m=mr;mr=null;cleanup();
+      if(!m){hideBar();return;}
+      m.onstop=function(){
+        if(dur<0.4){toast("Thodi der daba ke rakho");hideBar();return;}
+        var blob=new Blob(chunks,{type:(m.mimeType||"audio/webm").split(";")[0]});
+        var fr=new FileReader();fr.onload=function(){var data=String(fr.result||"");
+          if(data.length>900000){toast("Voice note bahut lambi hai");hideBar();return;}
+          try{var p=(typeof activeUser!=="undefined"&&activeUser)?activeUser:null,me=(typeof currentUser!=="undefined"&&currentUser)?currentUser:null;
+            if(p&&me){firebase.database().ref(pairPath(p.uid)).push({senderUid:me.uid,text:"\ud83c\udfa4 Voice",att:{kind:"audio",mime:blob.type,data:data,dur:Math.round(dur*10)/10},createdAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.__playSent)window.__playSent();}).catch(function(err){toast("Voice note send nahi hui: "+((err&&err.message)||err));});}
+            else{toast("Pehle ek chat kholo");}
+          }catch(e){toast("Voice error: "+((e&&e.message)||e));}
+          hideBar();
+        };fr.onerror=function(){hideBar();};fr.readAsDataURL(blob);
+      };
+      try{m.stop();}catch(e){hideBar();}
+    }
+    function cancelRec(){var m=mr;mr=null;cleanup();if(m){try{m.onstop=null;m.stop();}catch(e){}}hideBar();}
+    bar.querySelector("#vrSend").addEventListener("click",function(){sendRec();});
+    bar.querySelector("#vrCancel").addEventListener("click",function(){cancelRec();});
+    /* HOLD gesture on the mic button */
+    mic.addEventListener("pointerdown",function(e){
+      if((input.value||"").trim())return;           /* text present -> click will send it */
+      e.preventDefault();e.stopImmediatePropagation();
+      sx=e.clientX;sy=e.clientY;try{mic.setPointerCapture(e.pointerId);}catch(_){}
+      startRec();
+    },true);
+    mic.addEventListener("pointermove",function(e){
+      if(!recording||locked)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy;
+      if(dy<-70){locked=true;bar.classList.add("locked");bar.classList.remove("cancel");return;}
+      if(dx<-70){willCancel=true;bar.classList.add("cancel");slideEl.textContent="release to cancel";}
+      else{willCancel=false;bar.classList.remove("cancel");slideEl.textContent="\u2039 slide to cancel";}
+    },true);
+    mic.addEventListener("pointerup",function(e){
+      if(!recording||locked)return;
+      e.stopImmediatePropagation();
+      if(willCancel)cancelRec();else sendRec();
+    },true);
+    mic.addEventListener("pointercancel",function(){if(recording&&!locked)cancelRec();},true);
+    /* click with text -> send the typed message */
+    mic.addEventListener("click",function(e){
+      if((input.value||"").trim()){e.preventDefault();e.stopImmediatePropagation();try{form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));}catch(err){}setTimeout(function(){mic.innerHTML=MIC;},50);}
+    },true);
   }
   if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
 })();
@@ -12041,12 +12090,7 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
   function recStart(){ if(recOn) return; recOn=true; recSend(); recTimer=setInterval(recSend,2500); }
   function recStop(){ clearInterval(recTimer); recTimer=0; recOn=false; if(recWriteRef){ try{recWriteRef.remove();}catch(e){} recWriteRef=null; } }
   window.__irfRec=function(on){ on?recStart():recStop(); };   // the recorder can call this too
-  function wireMic(){
-    var mic=document.getElementById("composeMicBtn"); if(mic && !mic.__actWired){ mic.__actWired=1;
-      mic.addEventListener("pointerdown",recStart,true); }
-    if(!window.__actRecUp){ window.__actRecUp=1;
-      ["pointerup","pointercancel"].forEach(function(ev){ document.addEventListener(ev,recStop,true); }); }
-  }
+  function wireMic(){ /* recording broadcast is driven by the voice recorder via window.__irfRec */ }
 
   /* ---- listen for PEER recording: recording/<me>/<peer> ---- */
   var recRef=null, recKey="";
@@ -12070,5 +12114,56 @@ body:not(.theme-dark) #irfActBub{background:#fff;color:#111b21}
   setInterval(tick, 500);
 })();
 </script>
+<style id="irfLocMapCSS">
+.loc-card .loc-map{display:block;width:100%;max-width:260px;height:auto;aspect-ratio:1.8/1;object-fit:cover;
+  border-radius:10px;margin-bottom:7px;cursor:pointer;background:#2b3539;border:1px solid rgba(255,255,255,.08)}
+</style>
+<script id="irfLocMap">
+/* WhatsApp-style: show a map preview image on shared/live location bubbles (uses firebaseConfig.apiKey) */
+(function(){
+  "use strict";
+  function apiKey(){ try{ return (typeof firebaseConfig!=="undefined" && firebaseConfig && firebaseConfig.apiKey) || ""; }catch(e){ return ""; } }
+  function addMap(w, lat, lng){
+    try{
+      if(!w || !lat || !lng) return;
+      if(w.querySelector(".loc-map")) return;
+      var key=apiKey(); if(!key) return;
+      var img=document.createElement("img"); img.className="loc-map"; img.alt="Map";
+      img.src="https://maps.googleapis.com/maps/api/staticmap?center="+lat+","+lng+
+              "&zoom=16&size=440x240&scale=2&markers=color:red%7C"+lat+","+lng+"&key="+encodeURIComponent(key);
+      img.onerror=function(){ try{ img.remove(); }catch(e){} };   // Static Maps not enabled -> fall back cleanly
+      img.onclick=function(){ try{ window.open("https://www.google.com/maps?q="+lat+","+lng,"_blank","noopener"); }catch(e){} };
+      w.insertBefore(img, w.firstChild);
+    }catch(e){}
+  }
+  var orig = window.__locCard;
+  if(typeof orig === "function"){
+    window.__locCard = function(m){
+      var w = orig(m);
+      try{ var a=(m&&m.att)||{}; addMap(w, a.lat, (a.lng!=null?a.lng:a.lon)); }catch(e){}
+      return w;
+    };
+  }
+})();
+</script>
+<style id="irfVrBarCSS">
+#vrBar{position:fixed;left:0;right:0;bottom:0;z-index:10550;display:none;align-items:center;gap:10px;
+  background:#1a2228;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px #0007}
+#vrBar.on{display:flex}
+#vrBar #vrDot{width:12px;height:12px;border-radius:50%;background:#e23b3b;animation:vrPulse 1s infinite;flex:none}
+@keyframes vrPulse{0%,100%{opacity:1}50%{opacity:.2}}
+#vrBar #vrTime{color:#e9edef;font-weight:600;min-width:42px;font-variant-numeric:tabular-nums}
+#vrBar #vrSlide{flex:1;text-align:center;color:#9fb0ba;font-size:13px}
+#vrBar.cancel{background:#3a1a1a}
+#vrBar.cancel #vrSlide{color:#ff9a9a}
+#vrBar #vrLockedBtns{display:none;gap:10px;margin-left:auto}
+#vrBar.locked #vrLockedBtns{display:flex}
+#vrBar.locked #vrSlide{display:none}
+#vrBar #vrCancel{background:#333b41;color:#fff;border:0;border-radius:18px;padding:8px 16px;font-weight:600}
+#vrBar #vrSend{background:#00a884;color:#fff;border:0;border-radius:18px;padding:8px 18px;font-weight:700}
+#vrBar #vrLock{position:absolute;right:22px;bottom:72px;width:40px;height:40px;border-radius:50%;background:#2a333a;color:#9fb0ba;display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px #0006}
+#vrBar.on #vrLock{display:flex}
+#vrBar.locked #vrLock{display:none}
+</style>
 </body>
 </html>
