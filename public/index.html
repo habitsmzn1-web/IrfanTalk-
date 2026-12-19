@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.1.2.2612190231">
+<meta name="irf-version" content="3.1.3.2612190257">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <link rel="manifest" href="manifest.json">
@@ -12140,7 +12140,7 @@ html body:not(.theme-dark) #chatView .bubble:not(.mine):not(.big-emoji),
 html body:not(.theme-dark).has-accent #chatView .bubble:not(.mine):not(.big-emoji),
 html body #messages .bubble:not(.mine):not(.big-emoji){
   background:rgba(18,22,28,.42)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,.16)!important;
-  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;box-shadow:0 2px 10px rgba(0,0,0,.20)!important;
+  
 }
 html body #chatView .bubble.mine:not(.big-emoji),
 html body.has-accent #chatView .bubble.mine:not(.big-emoji),
@@ -12148,7 +12148,7 @@ html body:not(.theme-dark) #chatView .bubble.mine:not(.big-emoji),
 html body:not(.theme-dark).has-accent #chatView .bubble.mine:not(.big-emoji),
 html body #messages .bubble.mine:not(.big-emoji){
   background:rgba(0,104,84,.50)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,.22)!important;
-  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;box-shadow:0 2px 10px rgba(0,0,0,.20)!important;
+  
 }
 html body #chatView .bubble small,html body #messages .bubble small,
 html body:not(.theme-dark) #chatView .bubble small{color:rgba(255,255,255,.80)!important}
@@ -12398,11 +12398,9 @@ if(document.readyState!=="loading")sync();else document.addEventListener("DOMCon
 try{new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 setInterval(sync,600);})();
 </script>
-<script id="irfGlassBubbles">
-(function(){"use strict";function glass(){var bs=document.querySelectorAll("#chatView .bubble, #messages .bubble");for(var i=0;i<bs.length;i++){var b=bs[i];if(b.classList.contains("big-emoji"))continue;var mine=b.classList.contains("mine");var s=b.style;s.setProperty("background-color",mine?"rgba(0,120,95,0.46)":"rgba(14,18,22,0.52)","important");s.setProperty("background-image","none","important");s.setProperty("color","#ffffff","important");s.setProperty("border","1px solid "+(mine?"rgba(255,255,255,0.22)":"rgba(255,255,255,0.16)"),"important");s.setProperty("-webkit-backdrop-filter","blur(9px)","important");s.setProperty("backdrop-filter","blur(9px)","important");var sm=b.querySelectorAll("small");for(var j=0;j<sm.length;j++){sm[j].style.setProperty("color","rgba(255,255,255,0.82)","important");}}}function boot(){glass();setInterval(glass,700);try{var m=document.getElementById("messages")||document.getElementById("chatView")||document.body;new MutationObserver(function(){glass();}).observe(m,{childList:true,subtree:true});}catch(e){}}if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);})();
-</script>
+
 <script id="irfGlassBubblesFix2">
-(function(){"use strict";function glass(){var bs=document.querySelectorAll("#chatView .bubble, #messages .bubble");for(var i=0;i<bs.length;i++){var b=bs[i];if(b.classList.contains("big-emoji"))continue;var mine=b.classList.contains("mine");var s=b.style;s.setProperty("background-color",mine?"rgba(0,104,84,0.50)":"rgba(18,22,28,0.44)","important");s.setProperty("background-image","none","important");s.setProperty("color","#ffffff","important");s.setProperty("border","1px solid "+(mine?"rgba(255,255,255,0.22)":"rgba(255,255,255,0.16)"),"important");s.setProperty("-webkit-backdrop-filter","blur(10px)","important");s.setProperty("backdrop-filter","blur(10px)","important");var sm=b.querySelectorAll("small");for(var j=0;j<sm.length;j++){sm[j].style.setProperty("color","rgba(255,255,255,0.82)","important");}}}function boot(){glass();setInterval(glass,600);try{var m=document.getElementById("messages")||document.getElementById("chatView")||document.body;new MutationObserver(function(){glass();}).observe(m,{childList:true,subtree:true});}catch(e){}}if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);})();
+(function(){"use strict";function glass(){var bs=document.querySelectorAll("#chatView .bubble:not([data-glx]), #messages .bubble:not([data-glx])");for(var i=0;i<bs.length;i++){var b=bs[i];b.setAttribute("data-glx","1");if(b.classList.contains("big-emoji"))continue;var mine=b.classList.contains("mine");var s=b.style;s.setProperty("background-color",mine?"rgba(0,104,84,0.50)":"rgba(18,22,28,0.44)","important");s.setProperty("background-image","none","important");s.setProperty("color","#ffffff","important");s.setProperty("border","1px solid "+(mine?"rgba(255,255,255,0.22)":"rgba(255,255,255,0.16)"),"important");var sm=b.querySelectorAll("small");for(var j=0;j<sm.length;j++){sm[j].style.setProperty("color","rgba(255,255,255,0.82)","important")}}}function boot(){glass();try{var m=document.getElementById("messages")||document.getElementById("chatView")||document.body;new MutationObserver(function(){glass()}).observe(m,{childList:true,subtree:true})}catch(e){}}if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot)})();
 </script>
 </body>
 </html>
