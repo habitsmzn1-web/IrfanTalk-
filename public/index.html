@@ -4569,53 +4569,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     const myN = U.myName(), name = alias(p);
     let h = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat with ' + esc(name) + '</title><body style="font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:12px;background:#f2f2f2"><h2>IrfanTalk chat with ' + esc(name) + '</h2><p style="color:#777">Exported ' + esc(new Date().toLocaleString()) + '</p>';
     msgs.forEach((m) => { const mine = m.senderUid === me().uid; h += '<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:' + (mine ? "#dff3e4" : "#fff") + ";" + (mine ? "margin-left:20%" : "margin-right:20%") + '"><b>' + esc(mine ? myN : name) + '</b> <small style="color:#888">' + esc(new Date(m.createdAt || 0).toLocaleString()) + "</small><br>" + (m.att && m.att.kind === "photo" && m.att.data ? '<img style="max-width:100%;border-radius:8px" src="' + esc(m.att.data) + '"><br>' : m.att ? esc(attText(m.att)) + "<br>" : "") + (m.text && !m.att ? esc(m.text) : "") + "</div>"; });
-    return h + "<style id="irfFinalSurface">
-/* Transparency = clear background, NEVER white wash */
-html body :is(.card,.auth-card,.rcard,.irf-sres-card,.irf-ff-card,.irf-ff-row,.irf-bs,.dc-card,.hero,.page-head,#irfIsCard,#irfTcCard,#irfBcCard,.page-body .menu-row,[class*="-card"]):not(.bubble),
-html body #actSheet>div{
-  background:rgba(14,18,24,var(--glassA))!important;
-  background-image:none!important;
-  color:#fff!important;
-  border:1px solid rgba(255,255,255,.14)!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(140%)!important;
-  backdrop-filter:blur(14px) saturate(140%)!important;
-}
-html body :is(.card,.auth-card,.rcard,[class*="-card"]) :is(span,b,strong,p,h2,h3,h4,label,div){text-shadow:none!important}
-html body #chatView .bubble:not(.mine):not(.big-emoji),html body #messages .bubble:not(.mine):not(.big-emoji){background:rgba(18,22,28,var(--glassA))!important;background-image:none!important}
-html body #chatView .bubble.mine:not(.big-emoji),html body #messages .bubble.mine:not(.big-emoji){background:rgba(0,104,84,calc(var(--glassA) + .10))!important;background-image:none!important}
-/* dialogs: never taller/wider than the screen */
-#modal,#psDlg,[role="dialog"],.dialog,.sheet,[class*="dialog"],[class*="sheet"]{max-width:min(96vw,560px)!important;max-height:86dvh!important;overflow:auto!important}
-@media(max-width:600px){#modal,#psDlg,[role="dialog"],.dialog,.sheet{max-width:94vw!important;max-height:82dvh!important}}
-</style><style id="irfFinalSurface">
-/* Transparency = clear background, NEVER white wash */
-html body :is(.card,.auth-card,.rcard,.irf-sres-card,.irf-ff-card,.irf-ff-row,.irf-bs,.dc-card,.hero,.page-head,#irfIsCard,#irfTcCard,#irfBcCard,.page-body .menu-row,[class*="-card"]):not(.bubble),
-html body #actSheet>div{
-  background:rgba(14,18,24,var(--glassA))!important;
-  background-image:none!important;
-  color:#fff!important;
-  border:1px solid rgba(255,255,255,.14)!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(140%)!important;
-  backdrop-filter:blur(14px) saturate(140%)!important;
-}
-html body :is(.card,.auth-card,.rcard,[class*="-card"]) :is(span,b,strong,p,h2,h3,h4,label,div){text-shadow:none!important}
-html body #chatView .bubble:not(.mine):not(.big-emoji),html body #messages .bubble:not(.mine):not(.big-emoji){background:rgba(18,22,28,var(--glassA))!important;background-image:none!important}
-html body #chatView .bubble.mine:not(.big-emoji),html body #messages .bubble.mine:not(.big-emoji){background:rgba(0,104,84,calc(var(--glassA) + .10))!important;background-image:none!important}
-/* dialogs: never taller/wider than the screen */
-#modal,#psDlg,[role="dialog"],.dialog,.sheet,[class*="dialog"],[class*="sheet"]{max-width:min(96vw,560px)!important;max-height:86dvh!important;overflow:auto!important}
-@media(max-width:600px){#modal,#psDlg,[role="dialog"],.dialog,.sheet{max-width:94vw!important;max-height:82dvh!important}}
-</style><style id="irfNoCards">
-/* IrfanTalk — No Cards edition: koi card box/white panel nahi */
-html body :is(.card,.auth-card,.rcard,.irf-sres-card,.irf-ff-card,.irf-ff-row,.irf-bs,.dc-card,.hero,.page-head,#irfIsCard,#irfTcCard,#irfBcCard,.page-body .menu-row,[class*="-card"]):not(.bubble),
-html body #actSheet>div{
-  background:transparent!important;
-  background-image:none!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
-}
-</style></body>";
+    return h + "</body>";
   }
   P.emailchat = async function (p) {
     const s = sheet("Email or export a chat"), box = el("div", "display:flex;flex-direction:column;gap:10px"); s.box.append(box);
@@ -12672,5 +12626,28 @@ button,a,[role=button]{touch-action:manipulation}
   document.addEventListener("keyup",function(e){if(e.code!=="Space"||!spaceDown)return;e.preventDefault();spaceDown=false;stopTalking()});
 })();
 </script>
+<style id="irfFinalSurface">
+/* Transparency = clear background, NEVER white wash */
+html body :is(.card,.auth-card,.rcard,.irf-sres-card,.irf-ff-card,.irf-ff-row,.irf-bs,.dc-card,.hero,.page-head,#irfIsCard,#irfTcCard,#irfBcCard,.page-body .menu-row,[class*="-card"]):not(.bubble),
+html body #actSheet>div{
+  background:rgba(14,18,24,var(--glassA))!important;
+  background-image:none!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(140%)!important;
+  backdrop-filter:blur(14px) saturate(140%)!important;
+}
+html body :is(.card,.auth-card,.rcard,[class*="-card"]) :is(span,b,strong,p,h2,h3,h4,label,div){text-shadow:none!important}
+html body #chatView .bubble:not(.mine):not(.big-emoji),html body #messages .bubble:not(.mine):not(.big-emoji){background:rgba(18,22,28,var(--glassA))!important;background-image:none!important}
+html body #chatView .bubble.mine:not(.big-emoji),html body #messages .bubble.mine:not(.big-emoji){background:rgba(0,104,84,calc(var(--glassA) + .10))!important;background-image:none!important}
+/* dialogs: never taller/wider than the screen */
+#modal,#psDlg,[role="dialog"],.dialog,.sheet,[class*="dialog"],[class*="sheet"]{max-width:min(96vw,560px)!important;max-height:86dvh!important;overflow:auto!important}
+@media(max-width:600px){#modal,#psDlg,[role="dialog"],.dialog,.sheet{max-width:94vw!important;max-height:82dvh!important}}
+</style>
+<style id="irfNoCards">
+html body :is(.card,.auth-card,.rcard,.irf-sres-card,.irf-ff-card,.irf-ff-row,.irf-bs,.dc-card,.hero,.page-head,#irfIsCard,#irfTcCard,#irfBcCard,.page-body .menu-row,[class*="-card"]):not(.bubble),
+html body #actSheet>div{background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
 </body>
 </html>
