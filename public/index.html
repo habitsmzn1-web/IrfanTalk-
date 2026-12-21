@@ -21,7 +21,7 @@
 <script>(function(){var n=0;function show(m){try{if(n++>4)return;var b=document.getElementById("irfErrBar");if(!b){b=document.createElement("div");b.id="irfErrBar";b.setAttribute("translate","no");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto;white-space:pre-wrap";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?"\n":"")+"⚠ "+m}catch(e){}}window.addEventListener("error",function(e){show((e.message||"Error")+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""))});window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.code||r.message)||r))})})();</script>
 <script>try{if(localStorage.getItem("irfEarly")==null)localStorage.setItem("irfEarly",Object.keys(localStorage).some(function(k){return /^(irf|appTheme|dataSaver)/.test(k)})?"1":"0")}catch(e){}</script>
 <script>try{(function(){var v=localStorage.getItem("irfBtnColor"),a=localStorage.getItem("irfAccent");if(!v||localStorage.getItem("irfPlusLast")!=="1")return;if(v==="accent")v=a;if(!/^#[0-9a-f]{6}$/i.test(v||""))return;var s=document.createElement("style");s.id="irfBcEarly";s.textContent=".hbtn:not([style*=\"url(\"]),#bottomToolbar,#controlStudioBtn,#composeMicBtn,#chatView .chat-head .icon{background-color:"+v+"!important}";document.head.appendChild(s)})()}catch(e){}</script>
-<meta name="irf-version" content="3.5.4.2612210715">
+<meta name="irf-version" content="3.5.4.2612210725">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <link rel="manifest" href="manifest.json">
@@ -3837,7 +3837,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     if (location.protocol === "file:") throw new Error("Open the app from your website address to check for updates.");
     const r = await fetch(location.href.split("#")[0].split("?")[0] + "?_=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("Server answered " + r.status);
-    const m = (await r.text()).match(/<meta name="irf-version" content="3.5.4.2612210715"]+)"/);
+    const m = (await r.text()).match(/<meta name="irf-version" content="([^"]+)"/);
     return m ? m[1] : null;
   }
   const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (q > p) return true; if (q < p) return false; } return false; };
