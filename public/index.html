@@ -3923,7 +3923,7 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
     if (location.protocol === "file:") throw new Error("Open the app from your website address to check for updates.");
     const r = await fetch(location.href.split("#")[0].split("?")[0] + "?_=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("Server answered " + r.status);
-    const m = (await r.text()).match(/<meta name="irf-version" content="3.5.23.2612290030"]+)"/);
+    const m = (await r.text()).match(/<meta name="irf-version" content="([^"]+)"/);
     return m ? m[1] : null;
   }
   const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (q > p) return true; if (q < p) return false; } return false; };
