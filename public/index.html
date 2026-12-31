@@ -11,7 +11,7 @@
 │                                                              │
 │   voice connects  ·  hold to talk  ·  chat  ·  call  ·  studio│
 │   ──────────────────────────────────────────────────────────│
-│   version 3.5.52     built by Irfan Ahmad      Srinagar, J&K │
+│   version 3.5.53     built by Irfan Ahmad      Srinagar, J&K │
 │                                                              │
 └──────────────────────────────────────────────────────────────┘
 -->
@@ -25,7 +25,7 @@
    kept colouring the app over the theme. Clear them ONCE so the theme fully controls the look.
    The user's theme choice (appTheme/irfMyTheme) is kept. Runs once, guarded by irfApprReset1. */
 try{if(!localStorage.getItem("irfApprReset1")){["irfAccent","irfBtnColor","irfBtnPreset","irfBtnShape","irfBtnPhoto","irfHomeBg","irfHomeBgImg","irfTapColor","irfWp","irfWpImg","irfWpDim","irfGlassA"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});localStorage.setItem("irfApprReset1","1");}}catch(e){}</script>
-<meta name="irf-version" content="3.5.52.2701010500">
+<meta name="irf-version" content="3.5.53.2701010520">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <link rel="manifest" href="manifest.json">
@@ -13451,6 +13451,252 @@ html body #chatView #messages .bubble.run-first::before{content:"";position:abso
 html body #chatView #messages .bubble.run-first:not(.mine)::before{left:-8px;clip-path:polygon(100% 0,0 0,100% 100%)}
 html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
 </style>
+<script id="irfWaSystemJs">
+
+/* ===== IrfanTalk v3.5.53: WhatsApp Action Bar, Photo 2 Delete Modal, Call Cards in Chat, and Deleted Placeholders ===== */
+(function(){
+  "use strict";
+
+  // Create WhatsApp Top Selection Bar (Photo 1)
+  let selBar = document.getElementById("irfWaSelBar");
+  if(!selBar){
+    selBar = document.createElement("div");
+    selBar.id = "irfWaSelBar";
+    selBar.style.cssText = "position:absolute;top:0;left:0;right:0;height:56px;background:#1f2c34;display:none;align-items:center;justify-content:space-between;padding:0 16px;z-index:2605;box-shadow:0 2px 8px rgba(0,0,0,0.4);color:#e9edef;font-family:system-ui,-apple-system,sans-serif;";
+    selBar.innerHTML = `
+      <div style="display:flex;align-items:center;gap:18px;font-size:16px;font-weight:600;">
+        <span id="irfWaSelClose" style="cursor:pointer;font-size:18px;padding:4px;">✕</span>
+        <span id="irfWaSelCount">1 selected</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;color:#e9edef;">
+        <span id="irfWaSelStar" title="Star" style="cursor:pointer;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></span>
+        <span id="irfWaSelFwd" title="Forward" style="cursor:pointer;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 17 5-5-5-5M4 12h16"/></svg></span>
+        <span id="irfWaSelDel" title="Delete" style="cursor:pointer;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+        <span id="irfWaSelMore" title="More" style="cursor:pointer;display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+      </div>
+    `;
+    const cv = document.getElementById("chatView");
+    if(cv) cv.appendChild(selBar);
+    else document.body.appendChild(selBar);
+  }
+
+  // Create Photo 2 Exact Delete Modal with IT Logo
+  let delModal = document.getElementById("irfWaDelModal");
+  if(!delModal){
+    delModal = document.createElement("div");
+    delModal.id = "irfWaDelModal";
+    delModal.style.cssText = "position:fixed;inset:0;z-index:10900;background:rgba(0,0,0,0.68);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;animation:irfFadeIn .18s ease;font-family:system-ui,-apple-system,sans-serif;";
+    delModal.innerHTML = `
+      <div class="del-dialog" style="width:100%;max-width:320px;background:#ffffff;border-radius:22px;border:1px solid #e1e7ec;box-shadow:0 16px 40px rgba(0,0,0,0.5);overflow:hidden;animation:popIn .2s cubic-bezier(.2,.8,.2,1);color:#111b21;">
+        <div style="padding:18px 20px 12px;position:relative;">
+          <span class="irf-logo irf-dlg-logo" role="img" aria-label="IrfanTalk" style="display:block;width:42px;height:auto;aspect-ratio:480/243;margin:0 0 6px 0;"></span>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div style="font-size:18px;font-weight:800;letter-spacing:-0.2px;color:#111b21;">Delete message?</div>
+            <button id="irfWaDelClose" aria-label="Close" style="background:none;border:none;font-size:16px;color:#667781;cursor:pointer;padding:2px;">✕</button>
+          </div>
+          <div style="font-size:12.5px;color:#667781;margin-top:3px;font-weight:400;">This action cannot be undone.</div>
+        </div>
+
+        <div style="border-top:1px solid #edf2f6;">
+          <div id="irfWaDelOptEveryone" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;cursor:pointer;color:#c84b25;font-size:15px;font-weight:600;">
+            <span>Delete for everyone</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;color:#c84b25;flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c84b25" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c84b25" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            </div>
+          </div>
+
+          <div id="irfWaDelOptMe" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid #edf2f6;cursor:pointer;color:#c84b25;font-size:15px;font-weight:600;">
+            <span>Delete for me</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;color:#c84b25;flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c84b25" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c84b25" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid #edf2f6;padding:12px 20px;text-align:center;">
+          <button id="irfWaDelCancel" style="background:none;border:none;color:#4b5563;font-size:14.5px;font-weight:600;cursor:pointer;">Cancel</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(delModal);
+  }
+
+  let selectedBubble = null;
+
+  function clearSelection(){
+    if(selectedBubble){
+      selectedBubble.style.outline = "";
+      selectedBubble.style.filter = "";
+      selectedBubble = null;
+    }
+    const sb = document.getElementById("irfWaSelBar");
+    if(sb) sb.style.display = "none";
+  }
+
+  function startSelection(b){
+    if(!b) return;
+    clearSelection();
+    selectedBubble = b;
+    b.style.outline = "2px solid #00a884";
+    b.style.filter = "brightness(1.15)";
+    const sb = document.getElementById("irfWaSelBar");
+    if(sb){
+      sb.style.display = "flex";
+      const cnt = document.getElementById("irfWaSelCount");
+      if(cnt) cnt.textContent = "1 selected";
+    }
+  }
+
+  // Bind close selection
+  const closeBtn = document.getElementById("irfWaSelClose");
+  if(closeBtn) closeBtn.onclick = clearSelection;
+
+  // Bind Delete trigger
+  const delBtn = document.getElementById("irfWaSelDel");
+  if(delBtn) delBtn.onclick = ()=>{
+    if(!selectedBubble) return;
+    const b = selectedBubble;
+    const mine = b.dataset.mine === "1" || b.classList.contains("mine");
+    const ts = +(b.dataset.ts2 || b.dataset.ts || 0);
+    const age = ts ? Date.now() - ts : 0;
+    const optEveryone = document.getElementById("irfWaDelOptEveryone");
+
+    // 24 hour rule for Delete for Everyone
+    if(mine && (!ts || age <= 86400000)){
+      if(optEveryone) optEveryone.style.display = "flex";
+    } else {
+      if(optEveryone) optEveryone.style.display = "none";
+    }
+
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "flex";
+  };
+
+  // Close modal bindings
+  const cancelBtn = document.getElementById("irfWaDelCancel");
+  if(cancelBtn) cancelBtn.onclick = ()=>{
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "none";
+  };
+  const closeModalBtn = document.getElementById("irfWaDelClose");
+  if(closeModalBtn) closeModalBtn.onclick = ()=>{
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "none";
+  };
+
+  // Delete for Me handler
+  const optMe = document.getElementById("irfWaDelOptMe");
+  if(optMe) optMe.onclick = ()=>{
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "none";
+    if(selectedBubble){
+      const mid = selectedBubble.dataset.mid;
+      if(mid && window.__hideMsg) window.__hideMsg(mid);
+      else selectedBubble.remove();
+      if(window.__ui && window.__ui.toast) window.__ui.toast("Message deleted for you");
+      clearSelection();
+    }
+  };
+
+  // Delete for Everyone handler
+  const optEveryone = document.getElementById("irfWaDelOptEveryone");
+  if(optEveryone) optEveryone.onclick = async ()=>{
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "none";
+    if(selectedBubble){
+      const b = selectedBubble;
+      const mid = b.dataset.mid;
+      clearSelection();
+
+      // Trigger Firebase remove
+      try {
+        const p = (window.activeUser || {}).uid;
+        if(p && mid && typeof firebase !== "undefined" && firebase.database){
+          const pair = (typeof pairPath === "function") ? pairPath(p) : ("chats/" + p);
+          await firebase.database().ref(pair + "/" + mid).remove();
+        }
+      } catch(err){
+        console.warn("Delete for everyone error:", err);
+      }
+
+      // Turn bubble into "This message was deleted" placeholder
+      b.className = "bubble " + (b.classList.contains("mine") ? "mine" : "them") + " deleted";
+      b.style.fontStyle = "italic";
+      b.style.opacity = "0.75";
+      b.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg> This message was deleted</span>';
+      if(window.__ui && window.__ui.toast) window.__ui.toast("This message was deleted");
+    }
+  };
+
+  // Intercept window.__msgMenu so Long-Press opens Photo 1 Selection Bar directly!
+  window.__msgMenu = function(b, x, y){
+    startSelection(b);
+    return true; // suppresses old bottom sheet
+  };
+
+  // Inject Call History into Active Chat Stream
+  async function loadCallCardsForChat(pUid){
+    if(!pUid || typeof firebase === "undefined" || !firebase.database) return;
+    try {
+      const u = firebase.auth().currentUser || (typeof currentUser !== "undefined" ? currentUser : null);
+      if(!u) return;
+      const snap = await firebase.database().ref("callHistory/" + u.uid).limitToLast(15).once("value");
+      const calls = snap.val() || {};
+      const msgs = document.getElementById("messages");
+      if(!msgs) return;
+
+      Object.keys(calls).forEach(cid=>{
+        const c = calls[cid];
+        if(c.peerUid === pUid && !document.getElementById("callCard_" + cid)){
+          const card = document.createElement("div");
+          card.id = "callCard_" + cid;
+          card.className = "call-bubble";
+          card.dataset.mid = "call_" + cid;
+          card.dataset.ts = c.at || Date.now();
+          card.style.cssText = "align-self:flex-start;background:#1f2c34;border-radius:16px;padding:10px 14px;min-width:200px;display:flex;align-items:center;gap:12px;box-shadow:0 1px .5px rgba(0,0,0,0.25);margin:4px 0;cursor:pointer;color:#e9edef;";
+
+          const isVideo = c.type === "video";
+          const durStr = c.duration ? (Math.round(c.duration/60) + " mins") : (c.status === "missed" ? "Missed" : "Ended");
+          const arrow = c.dir === "out" ? "↗" : "↙";
+          const timeStr = c.at ? new Date(c.at).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "";
+
+          card.innerHTML = `
+            <div style="width:38px;height:38px;border-radius:50%;background:#2a3942;display:grid;place-items:center;flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">${isVideo ? '<path d="m16 10 5-3v10l-5-3M2 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8z"/>' : '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'}</svg>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:700;">${isVideo ? 'Video call' : 'Audio call'}</div>
+              <div style="font-size:11.5px;color:#8696a0;margin-top:2px;">
+                <span style="color:${c.status==='missed'?'#f87171':'#00a884'};">${arrow}</span> ${durStr}
+              </div>
+            </div>
+            <span style="font-size:10.5px;color:#8696a0;align-self:flex-end;">${timeStr}</span>
+          `;
+
+          // Long press on call card allows deleting call log
+          card.oncontextmenu = (e)=>{ e.preventDefault(); startSelection(card); };
+          msgs.appendChild(card);
+        }
+      });
+    } catch(e){}
+  }
+
+  // Hook into openChat
+  const origOpen = window.openChat;
+  if(typeof origOpen === "function"){
+    window.openChat = async function(p){
+      const r = await origOpen.apply(this, arguments);
+      if(p && p.uid){
+        setTimeout(()=>loadCallCardsForChat(p.uid), 400);
+      }
+      return r;
+    };
+  }
+})();
+
+</script>
 <style id="irfLoginLook">
 /* 3.5.37: login / welcome screen: safed se neela gradient aur naya logo */
 html body #welcomeScreen,html body section#authScreen.auth{background:linear-gradient(to bottom left,#fff 0%,#fff 40%,#b9cfee 56%,#6b99d8 70%,#1f68c2 84%,#004fb3 100%)!important;min-height:100vh;min-height:100dvh;width:100%;box-sizing:border-box}
