@@ -11,7 +11,7 @@
 │                                                              │
 │   voice connects  ·  hold to talk  ·  chat  ·  call  ·  studio│
 │   ──────────────────────────────────────────────────────────│
-│   version 3.5.51     built by Irfan Ahmad      Srinagar, J&K │
+│   version 3.5.52     built by Irfan Ahmad      Srinagar, J&K │
 │                                                              │
 └──────────────────────────────────────────────────────────────┘
 -->
@@ -25,7 +25,7 @@
    kept colouring the app over the theme. Clear them ONCE so the theme fully controls the look.
    The user's theme choice (appTheme/irfMyTheme) is kept. Runs once, guarded by irfApprReset1. */
 try{if(!localStorage.getItem("irfApprReset1")){["irfAccent","irfBtnColor","irfBtnPreset","irfBtnShape","irfBtnPhoto","irfHomeBg","irfHomeBgImg","irfTapColor","irfWp","irfWpImg","irfWpDim","irfGlassA"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});localStorage.setItem("irfApprReset1","1");}}catch(e){}</script>
-<meta name="irf-version" content="3.5.51.2701010355">
+<meta name="irf-version" content="3.5.52.2701010500">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <link rel="manifest" href="manifest.json">
@@ -2294,7 +2294,7 @@ if($("videoCallBtn"))$("videoCallBtn").onclick=()=>startCall("video");
 /* ---- More menu ---- */
 if($("moreBtn"))$("moreBtn").onclick=e=>{e.stopPropagation();let m=$("moreMenu");if(m){m.remove();return}
   m=mk("div","position:absolute;top:52px;right:8px;z-index:2600;background:#000;border:1.5px solid #aeb4bb;border-radius:14px;overflow:hidden;min-width:190px");m.id="moreMenu";
-  [[(window.__plus&&!window.__plus.has("blur")?"Blur chat ★":localStorage.getItem("irfBlurChat")==="1"?"Blur chat: On":"Blur chat: Off"),()=>{if(window.__plus&&!window.__plus.has("blur"))return window.__plus.show("blur");const v=localStorage.getItem("irfBlurChat")==="1";localStorage.setItem("irfBlurChat",v?"0":"1");if(window.__ui&&window.__ui.applySettings)window.__ui.applySettings();if(window.__blurAll)window.__blurAll();if(window.__ui&&window.__ui.toast)window.__ui.toast(v?"Blur chat is off":"Blur chat is on – tap a message to read it")}],["Disappearing messages",()=>window.__disappear&&window.__disappear()],["Friends",()=>friendsSheet()],["Call history",()=>$("callsNavBtn").click()],["Block user",()=>window.__blockActive()],["Delete my messages",async()=>{if(!activeUser||!(await window.__confirm("Delete all messages you sent in this chat?")))return;try{const q=await db.ref(pairPath(activeUser.uid)).once("value");const u={};q.forEach(c=>{if((c.val()||{}).senderUid===currentUser.uid)u[c.key]=null});if(Object.keys(u).length)await db.ref(pairPath(activeUser.uid)).update(u)}catch(x){alert(x.message)}}],["🎨 Chat theme",()=>window.__openChatThemeSheet&&window.__openChatThemeSheet()],["Close chat",()=>$("backBtn").click()]].forEach(a=>{const b=mk("button","display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:13px 14px;font:inherit;font-size:14px;cursor:pointer",a[0]);b.onclick=()=>{m.remove();a[1]()};m.append(b)});$("chatView").append(m)};
+  [[(window.__plus&&!window.__plus.has("blur")?"Blur chat ★":localStorage.getItem("irfBlurChat")==="1"?"Blur chat: On":"Blur chat: Off"),()=>{if(window.__plus&&!window.__plus.has("blur"))return window.__plus.show("blur");const v=localStorage.getItem("irfBlurChat")==="1";localStorage.setItem("irfBlurChat",v?"0":"1");if(window.__ui&&window.__ui.applySettings)window.__ui.applySettings();if(window.__blurAll)window.__blurAll();if(window.__ui&&window.__ui.toast)window.__ui.toast(v?"Blur chat is off":"Blur chat is on – tap a message to read it")}],["Disappearing messages",()=>window.__disappear&&window.__disappear()],["Friends",()=>{try{if(typeof friendsSheet==="function")friendsSheet();else if(window.__pages&&window.__pages.friends)window.__pages.friends();}catch(e){console.warn(e)}}],["Call history",()=>$("callsNavBtn").click()],["Block user",()=>window.__blockActive()],["Delete my messages",async()=>{if(!activeUser||!(await window.__confirm("Delete all messages you sent in this chat?")))return;try{const q=await db.ref(pairPath(activeUser.uid)).once("value");const u={};q.forEach(c=>{if((c.val()||{}).senderUid===currentUser.uid)u[c.key]=null});if(Object.keys(u).length)await db.ref(pairPath(activeUser.uid)).update(u)}catch(x){alert(x.message)}}],["🎨 Chat theme",()=>window.__openChatThemeSheet&&window.__openChatThemeSheet()],["Close chat",()=>$("backBtn").click()]].forEach(a=>{const b=mk("button","display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:13px 14px;font:inherit;font-size:14px;cursor:pointer",a[0]);b.onclick=()=>{m.remove();a[1]()};m.append(b)});$("chatView").append(m)};
 document.addEventListener("click",()=>{const m=$("moreMenu");if(m)m.remove()});
 /* ---- Control Studio tools ---- */
 function camTool(){if(window.__camMain)return window.__camMain();const s=sheet("Camera");const v=mk("video","width:100%;border-radius:14px;background:#000");v.autoplay=true;v.playsInline=true;v.muted=true;const row=mk("div","display:flex;gap:8px;flex-wrap:wrap");const snap=mk("button",B,"📸 Photo"),sw=mk("button",B,"🔄 Switch"),dl=mk("a",B+"text-decoration:none;display:none","⬇ Save");dl.download="irfantalk-photo.jpg";const img=mk("img","width:100%;border-radius:14px;display:none");let fm="user",ms=null;
@@ -12284,12 +12284,15 @@ button,a,[role=button]{touch-action:manipulation}
 })();
 </script>
 <style id="irfV90AppDlgLogo">
-.irf-dlg>.irf-dlg-logo,#irfPinAsk>div>.irf-dlg-logo,#irfVaultPin>div>.irf-dlg-logo,#irfChatPin>div>.irf-dlg-logo,#safetyCenterModal>div>.irf-dlg-logo,#contactsModal>div>.irf-dlg-logo{display:block!important;flex:none!important;align-self:flex-start!important;width:46px!important;height:auto!important;aspect-ratio:480/243;margin:0 0 4px 0!important;order:-10;pointer-events:none}
+.irf-dlg-logo{display:block!important;flex:none!important;align-self:flex-start!important;width:42px!important;height:auto!important;aspect-ratio:480/243;margin:0 0 6px 0!important;order:-10;pointer-events:none}
+.page-head .irf-dlg-logo{margin:0 8px 0 0!important;display:inline-block!important;vertical-align:middle!important;order:0!important;width:36px!important}
+.thm-head .irf-dlg-logo{margin:0 10px 0 0!important;display:inline-block!important;vertical-align:middle!important;width:36px!important}
+.del-dialog .irf-dlg-logo{margin:0 0 8px 0!important;width:40px!important}
 </style>
 <script id="irfV90AppDlgLogo_js">
 (function(){"use strict";try{
-const SEL=".irf-dlg,#irfPinAsk>div,#irfVaultPin>div,#irfChatPin>div,#safetyCenterModal>div,#contactsModal>div";
-function add(el){if(!el||el.querySelector(":scope>.irf-dlg-logo"))return;const l=document.createElement("span");l.className="irf-logo irf-dlg-logo";l.setAttribute("role","img");l.setAttribute("aria-label","IrfanTalk");el.insertBefore(l,el.firstChild)}
+const SEL=".irf-dlg,#irfPinAsk>div,#irfVaultPin>div,#irfChatPin>div,#safetyCenterModal>div,#contactsModal>div,.del-dialog,#irfThemeBox,.irf-sheet>.page-head,[role='dialog']";
+function add(el){if(!el||el.querySelector(".irf-dlg-logo"))return;const l=document.createElement("span");l.className="irf-logo irf-dlg-logo";l.setAttribute("role","img");l.setAttribute("aria-label","IrfanTalk");if(el.classList&&el.classList.contains("page-head")){const strong=el.querySelector("strong");if(strong)el.insertBefore(l,strong);else el.insertBefore(l,el.firstChild);}else{el.insertBefore(l,el.firstChild);}}
 function scan(root){if(!root||root.nodeType!==1)return;if(root.matches&&root.matches(SEL))add(root);if(root.querySelectorAll)root.querySelectorAll(SEL).forEach(add)}
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(scan)}).observe(document.documentElement,{childList:true,subtree:true});
 scan(document.body);
