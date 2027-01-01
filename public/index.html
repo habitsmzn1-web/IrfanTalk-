@@ -11,7 +11,7 @@
 │                                                              │
 │   voice connects  ·  hold to talk  ·  chat  ·  call  ·  studio│
 │   ──────────────────────────────────────────────────────────│
-│   version 3.5.57     built by Irfan Ahmad      Srinagar, J&K │
+│   version 3.5.58     built by Irfan Ahmad      Srinagar, J&K │
 │                                                              │
 └──────────────────────────────────────────────────────────────┘
 -->
@@ -25,7 +25,7 @@
    kept colouring the app over the theme. Clear them ONCE so the theme fully controls the look.
    The user's theme choice (appTheme/irfMyTheme) is kept. Runs once, guarded by irfApprReset1. */
 try{if(!localStorage.getItem("irfApprReset1")){["irfAccent","irfBtnColor","irfBtnPreset","irfBtnShape","irfBtnPhoto","irfHomeBg","irfHomeBgImg","irfTapColor","irfWp","irfWpImg","irfWpDim","irfGlassA"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});localStorage.setItem("irfApprReset1","1");}}catch(e){}</script>
-<meta name="irf-version" content="3.5.57.2701011430">
+<meta name="irf-version" content="3.5.58.2701011440">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <link rel="manifest" href="manifest.json">
@@ -11898,34 +11898,32 @@ body.irf-editor-open #irfTabBar{display:none!important}
       const b = document.createElement("button");
       b.type = "button"; b.className = "irf-pitem irf-cancel-req";
       b.style.cssText = "display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;color:#d0021b;padding:13px 8px;font:inherit;font-size:15px;font-weight:600;border-radius:12px;cursor:pointer";
-      b.innerHTML = '<span style="width:28px;text-align:center;font-size:19px;flex:none">✖</span><span style="flex:1">Cancel friend r/* Part 2 swipe selection replaced by WhatsApp Action Bar to avoid overlap & lag */q = tr; tr = null;
-    const dx = e.clientX - q.x, dy = e.clientY - q.y, dt = Date.now() - q.t;
-    if (dt < 700 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      lastSwipe = Date.now();
-      try { e.preventDefault(); e.stopPropagation(); } catch (x) {}
-      enterSel(q.b.dataset.mid);
-    }
-  }, true);
-  document.addEventListener("pointercancel", () => { tr = null; }, true);
-
-  document.addEventListener("click", (e) => {
-    if (!selMode) return;
-    const t = e.target;
-    if (t && t.closest && t.closest("#irfSwipeBar")) return;
-    if (Date.now() - lastSwipe < 450) { e.preventDefault(); e.stopPropagation(); return; }
-    const b = t && t.closest && t.closest("#messages .bubble[data-mid]");
-    if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    toggleSel(b.dataset.mid);
-  }, true);
-
-  setInterval(() => {
-    const cv = document.getElementById("chatView");
-    if (selMode && cv && cv.classList.contains("hidden")) { exitSel(); return; }
-    if (selMode) update();
-  }, 500);
+      b.innerHTML = '<span style="width:28px;text-align:center;font-size:19px;flex:none">✖</span><span style="flex:1">Cancel friend request</span>';
+      b.onclick = async () => {
+        try {
+          await db().ref("friendRequests/" + p.uid + "/" + me).remove();
+          say("Friend request cancelled");
+          try { ps.style.display = "none"; } catch (e) {}
+          if (opt && typeof opt.after === "function") opt.after();
+        } catch (e) { say("Could not cancel: " + e.message); }
+      };
+      const kids = box.querySelectorAll("button.irf-pitem");
+      const last = kids[kids.length - 1];
+      if (last && /^Cancel$/.test((last.textContent || "").trim())) box.insertBefore(b, last); else box.appendChild(b);
+    }).catch(() => {});
+  }
+  const origPM = window.__personMenu;
+  if (typeof origPM === "function") {
+    window.__personMenu = function (p, opt) {
+      const r = origPM.apply(this, arguments);
+      try {
+        const box = document.getElementById("personSheet")?.firstElementChild;
+        if (box) { box.dataset.irfUid = (p && p.uid) || ""; addCancelReq(p, opt); }
+      } catch (e) {}
+      return r;
+    };
+  }
 })();
-
 </script>
 <script id="irfCsFloat">
 /* Control Studio is a floating button that was declared inside the (now hidden) bottom toolbar.
