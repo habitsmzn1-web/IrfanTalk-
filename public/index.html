@@ -11,7 +11,7 @@
 │                                                              │
 │   voice connects  ·  hold to talk  ·  chat  ·  call  ·  studio│
 │   ──────────────────────────────────────────────────────────│
-│   version 3.5.53     built by Irfan Ahmad      Srinagar, J&K │
+│   version 3.5.57     built by Irfan Ahmad      Srinagar, J&K │
 │                                                              │
 └──────────────────────────────────────────────────────────────┘
 -->
@@ -25,7 +25,7 @@
    kept colouring the app over the theme. Clear them ONCE so the theme fully controls the look.
    The user's theme choice (appTheme/irfMyTheme) is kept. Runs once, guarded by irfApprReset1. */
 try{if(!localStorage.getItem("irfApprReset1")){["irfAccent","irfBtnColor","irfBtnPreset","irfBtnShape","irfBtnPhoto","irfHomeBg","irfHomeBgImg","irfTapColor","irfWp","irfWpImg","irfWpDim","irfGlassA"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});localStorage.setItem("irfApprReset1","1");}}catch(e){}</script>
-<meta name="irf-version" content="3.5.53.2701010520">
+<meta name="irf-version" content="3.5.57.2701011430">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f5f5">
 <link rel="manifest" href="manifest.json">
@@ -682,6 +682,117 @@ select {
     border-color: #dc2626;
     color: #ffffff;
   }
+
+
+.irfan-ctrl-btn {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  transition: transform .15s ease, background .18s ease !important;
+}
+.irfan-ctrl-btn:active {
+  transform: scale(0.92) !important;
+}
+.irfan-ctrl-btn.is-off {
+  background: rgba(239, 68, 68, 0.85) !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+.irfan-ctrl-btn.irfan-ctrl-btn--end {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+  width: 58px !important;
+  height: 58px !important;
+}
+#icFull {
+  display: none !important; /* Removed full button, default full screen is active */
+}
+
+/* Floating Picture-in-Picture Mini Screen for Active Video Calls */
+#irfanCallOverlay.is-pip {
+  position: fixed !important;
+  inset: auto !important;
+  right: 14px !important;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 140px !important;
+  height: 200px !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 0 1.5px rgba(255, 255, 255, 0.25) !important;
+  padding: 0 !important;
+  z-index: 10080 !important;
+  cursor: pointer !important;
+  animation: irfPopMini .25s cubic-bezier(.2,.8,.2,1) !important;
+}
+@keyframes irfPopMini {
+  from { transform: scale(0.65); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+#irfanCallOverlay.is-pip .irfan-call-top {
+  position: absolute !important;
+  top: 6px !important;
+  left: 6px !important;
+  right: 6px !important;
+  background: linear-gradient(180deg, rgba(0,0,0,0.7), transparent) !important;
+  padding: 4px 8px !important;
+  border-radius: 12px !important;
+  z-index: 10 !important;
+}
+#irfanCallOverlay.is-pip .irfan-call-title {
+  font-size: 11px !important;
+  max-width: 110px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#irfanCallOverlay.is-pip .irfan-call-status {
+  display: none !important;
+}
+#irfanCallOverlay.is-pip .irfan-call-stage {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+#irfanCallOverlay.is-pip #irfanLocalVideo {
+  display: none !important;
+}
+#irfanCallOverlay.is-pip .irfan-call-controls {
+  position: absolute !important;
+  bottom: 8px !important;
+  left: 0 !important;
+  right: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 10 !important;
+}
+#irfanCallOverlay.is-pip .irfan-ctrl-btn:not(.irfan-ctrl-btn--end) {
+  display: none !important;
+}
+#irfanCallOverlay.is-pip .irfan-ctrl-btn--end {
+  width: 38px !important;
+  height: 38px !important;
+}
+#irfanCallOverlay.is-pip .irfan-ctrl-btn--end svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
 </style>
 <style id="fixes">
 html{-webkit-text-size-adjust:100%}
@@ -1683,8 +1794,30 @@ async function openChat(person) {
     }
    
 let __prevSender = null;
+let __prevDateKey = null;
 snap.forEach((child) => {
   const m = child.val() || {};
+  if (m.createdAt) {
+    const _d = new Date(m.createdAt);
+    const _dk = _d.getFullYear() + "-" + (_d.getMonth() + 1) + "-" + _d.getDate();
+    if (_dk !== __prevDateKey) {
+      __prevDateKey = _dk;
+      const _pill = document.createElement("div");
+      _pill.className = "irf-chat-date-pill";
+      if (typeof formatChatDate === "function") {
+        _pill.textContent = formatChatDate(m.createdAt);
+      } else {
+        const _now = new Date();
+        const _td = _now.getFullYear() + "-" + (_now.getMonth() + 1) + "-" + _now.getDate();
+        const _yd = new Date(_now); _yd.setDate(_now.getDate() - 1);
+        const _yk = _yd.getFullYear() + "-" + (_yd.getMonth() + 1) + "-" + _yd.getDate();
+        if (_dk === _td) _pill.textContent = "Today";
+        else if (_dk === _yk) _pill.textContent = "Yesterday";
+        else _pill.textContent = _d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      }
+      box.append(_pill);
+    }
+  }
   const path = pairPath(person?.uid);
   if (!path || !currentUser?.uid) return;
 
@@ -2234,10 +2367,10 @@ let call=null;window.__curCall=()=>call;const ICE={iceServers:[{urls:["stun:stun
 const st=t=>{const e=$("icStatus");if(e)e.textContent=t};
 const histSet=(id,o)=>{if(currentUser)db.ref("callHistory/"+currentUser.uid+"/"+id).update(o).catch(()=>{})};
 function buildOv(){if($("irfanCallOverlay"))return;const d=mk("div");d.id="irfanCallOverlay";
-  d.innerHTML='<div class="irfan-call-top"><div><div class="irfan-call-title" id="icTitle"></div><div class="irfan-call-status" id="icStatus"></div></div></div><div class="irfan-call-stage"><video id="irfanRemoteVideo" autoplay playsinline></video><video id="irfanLocalVideo" autoplay playsinline muted></video><div class="irfan-call-placeholder" id="icPh"><div class="irfan-call-avatar" id="icAv"></div></div></div><div class="irfan-call-controls"><button type="button" class="irfan-ctrl-btn" id="icAcc">Accept</button><button type="button" class="irfan-ctrl-btn" id="icMute">Mute</button><button type="button" class="irfan-ctrl-btn" id="icCam">Camera</button><button type="button" class="irfan-ctrl-btn" id="icFlip">Flip</button><button type="button" class="irfan-ctrl-btn irfan-ctrl-btn--end" id="icEnd">End</button></div>';
+  d.innerHTML='<div class="irfan-call-top"><div><div class="irfan-call-title" id="icTitle"></div><div class="irfan-call-status" id="icStatus"></div></div></div><div class="irfan-call-stage"><video id="irfanRemoteVideo" autoplay playsinline></video><video id="irfanLocalVideo" autoplay playsinline muted></video><div class="irfan-call-placeholder" id="icPh"><div class="irfan-call-avatar" id="icAv"></div></div></div><div class="irfan-call-controls"><button type="button" class="irfan-ctrl-btn" id="icAcc" aria-label="Accept"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button type="button" class="irfan-ctrl-btn" id="icMute" aria-label="Mute"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></button><button type="button" class="irfan-ctrl-btn" id="icCam" aria-label="Camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 10 5-3v10l-5-3"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button type="button" class="irfan-ctrl-btn" id="icFlip" aria-label="Flip Camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg></button><button type="button" class="irfan-ctrl-btn irfan-ctrl-btn--end" id="icEnd" aria-label="End Call"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg></button></div>';
   document.body.append(d);
-  const tog=(id,kind,on,off)=>{$(id).onclick=e=>{if(!call||!call.stream)return;const t=(kind==="a"?call.stream.getAudioTracks():call.stream.getVideoTracks())[0];if(t){t.enabled=!t.enabled;e.currentTarget.classList.toggle("is-off",!t.enabled);e.currentTarget.textContent=t.enabled?on:off}}};
-  tog("icMute","a","Mute","Unmute");tog("icCam","v","Camera","Camera off");
+  const tog=(id,kind,onSvg,offSvg)=>{$(id).onclick=e=>{if(!call||!call.stream)return;const t=(kind==="a"?call.stream.getAudioTracks():call.stream.getVideoTracks())[0];if(t){t.enabled=!t.enabled;e.currentTarget.classList.toggle("is-off",!t.enabled);e.currentTarget.innerHTML=t.enabled?onSvg:offSvg}}};
+  tog("icMute","a",`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`,`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`);tog("icCam","v",`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 10 5-3v10l-5-3"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>`,`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="m16 10 5-3v10l-5-3"/><path d="M2 6h4m4 0h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>`);
   $("icEnd").onclick=()=>{if(call&&!call.caller&&!call.pc){db.ref("calls/"+call.id+"/state").set("declined").catch(()=>{});call.declined=1;endCall("",1)}else endCall()};
   $("icFlip").onclick=async()=>{const c=call;if(!c||!c.pc||c.type!=="video"||c.flipping)return;c.flipping=1;const next=c.face==="environment"?"user":"environment";const old=c.stream.getVideoTracks()[0];
     try{old.stop();const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:next,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}})).getVideoTracks()[0];if(call!==c){n.stop();return}await c.pc.getSenders().find(x=>x.track===old).replaceTrack(n);c.stream.removeTrack(old);c.stream.addTrack(n);$("irfanLocalVideo").srcObject=c.stream;c.face=next}catch(e){st("Could not switch camera")}c.flipping=0};
@@ -5726,8 +5859,23 @@ window.__loc={active:function(){return shares()},stop:stop,stopAll:stopAll,share
       var R = document.documentElement.style, b = document.body.classList;
       var val = img ? ('url("' + img + '")')
         : (bg ? ((bg.indexOf("gradient") >= 0 || bg.indexOf("url(") >= 0) ? bg : ("linear-gradient(" + bg + "," + bg + ")")) : "");
-      if (val) { R.setProperty("--irf-chat-wall", val); R.setProperty("--irf-chat-dim", dim.toFixed(2)); b.add("has-chatwall"); }
-      else { R.removeProperty("--irf-chat-wall"); R.removeProperty("--irf-chat-dim"); b.remove("has-chatwall"); }
+      if (val) {
+        R.setProperty("--irf-chat-wall", val);
+        R.setProperty("--irf-chat-dim", dim.toFixed(2));
+        b.add("has-chatwall");
+        var msgs = document.getElementById("messages");
+        if (msgs) {
+          msgs.style.setProperty("background", (dim > 0 ? ("linear-gradient(rgba(0,0,0," + dim + "),rgba(0,0,0," + dim + ")), ") : "") + val, "important");
+          msgs.style.setProperty("background-size", "cover", "important");
+          msgs.style.setProperty("background-position", "center", "important");
+        }
+      } else {
+        R.removeProperty("--irf-chat-wall");
+        R.removeProperty("--irf-chat-dim");
+        b.remove("has-chatwall");
+        var msgs2 = document.getElementById("messages");
+        if (msgs2 && !msgs2.dataset.perChatTheme) msgs2.style.background = "";
+      }
     } catch (e) {}
   };
   function run(){ try { window.__applyChatWall(); } catch (e) {} }
@@ -7350,7 +7498,7 @@ function SYNTH() {
     ["🔍", "Icon size", "Normal", "Make all app icons smaller or bigger (80%–150%)"],
     ["🎯", "Tap highlight colour", "Red", "Any colour for the glow when you tap a button"],
     ["🎨", "Button colour", "Black", "Any colour for all the black buttons"],
-    ["🖼", "Wallpaper & themes", "Your photo as wallpaper, per-chat themes", "⭐ badge"],
+    ["🌈", "Wallpaper & themes", "Photo wallpaper, per-chat themes, 2–8 color custom gradients & Rainbow 🌈", "⭐ badge, animated exclusive presets"],
     ["🙈", "Private chats", "Lock chat", "Hide chat"],
     ["🫥", "Blur chat", "–", "Blur messages on both phones, tap to read"],
     ["✏️", "Photo editor", "Crop, rotate, emoji, filters, draw, text", "IrfanTalk Studio (layers, brushes, selections)"],
@@ -11750,121 +11898,7 @@ body.irf-editor-open #irfTabBar{display:none!important}
       const b = document.createElement("button");
       b.type = "button"; b.className = "irf-pitem irf-cancel-req";
       b.style.cssText = "display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;color:#d0021b;padding:13px 8px;font:inherit;font-size:15px;font-weight:600;border-radius:12px;cursor:pointer";
-      b.innerHTML = '<span style="width:28px;text-align:center;font-size:19px;flex:none">✖</span><span style="flex:1">Cancel friend request</span>';
-      b.onclick = async () => {
-        try {
-          await db().ref("friendRequests/" + p.uid + "/" + me).remove();
-          say("Friend request cancelled");
-          try { ps.style.display = "none"; } catch (e) {}
-          if (opt && typeof opt.after === "function") opt.after();
-        } catch (e) { say("Could not cancel: " + e.message); }
-      };
-      const kids = box.querySelectorAll("button.irf-pitem");
-      const last = kids[kids.length - 1];
-      if (last && /^Cancel$/.test((last.textContent || "").trim())) box.insertBefore(b, last); else box.appendChild(b);
-    }).catch(() => {});
-  }
-  const origPM = window.__personMenu;
-  if (typeof origPM === "function") {
-    window.__personMenu = function (p, opt) {
-      const r = origPM.apply(this, arguments);
-      try {
-        const box = document.getElementById("personSheet")?.firstElementChild;
-        if (box) { box.dataset.irfUid = (p && p.uid) || ""; addCancelReq(p, opt); }
-      } catch (e) {}
-      return r;
-    };
-  }
-
-  /* ---------- 2. Chat swipe selection ---------- */
-  const st = document.createElement("style");
-  st.id = "irfSwipeCss";
-  st.textContent = `
-#messages .bubble.irf-swipe-sel{outline:3px solid #2b7fff!important;outline-offset:2px}
-#irfSwipeBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:10092;display:none;align-items:center;gap:6px;background:#111;color:#fff;border:2px solid #aeb4bb;border-radius:999px;padding:6px 7px 6px 14px;box-shadow:0 8px 24px #0006;font:600 13px system-ui,sans-serif;max-width:94vw}
-#irfSwipeBar.on{display:flex}
-#irfSwipeBar .cnt{white-space:nowrap;margin-right:2px}
-#irfSwipeBar button{border:0;border-radius:999px;padding:7px 12px;font:700 12px system-ui,sans-serif;background:#2a2a2a;color:#fff;cursor:pointer;min-height:0}
-#irfSwipeBar button[data-act="del"]{background:#c62828}
-`;
-  document.head.appendChild(st);
-
-  const bar = E("div"); bar.id = "irfSwipeBar";
-  const cnt = E("span", "cnt", "");
-  const bCopy = E("button", "", "Copy"); bCopy.type = "button"; bCopy.dataset.act = "copy";
-  const bDel = E("button", "", "Delete"); bDel.type = "button"; bDel.dataset.act = "del";
-  const bCan = E("button", "", "Cancel"); bCan.type = "button"; bCan.dataset.act = "cancel";
-  bar.append(cnt, bCopy, bDel, bCan);
-  document.body.appendChild(bar);
-
-  let selMode = false; const selSet = new Set(); let lastSwipe = 0;
-
-  function bubbleText(b) {
-    const c = b.cloneNode(true);
-    c.querySelectorAll("small,.irf-actions,.irf-rx,.tick").forEach((x) => x.remove());
-    return (c.textContent || "").trim();
-  }
-  function update() {
-    const bubbles = [...document.querySelectorAll("#messages .bubble[data-mid]")];
-    const have = new Set(bubbles.map((b) => b.dataset.mid));
-    selSet.forEach((m) => { if (!have.has(m)) selSet.delete(m); });
-    if (selMode && !selSet.size) selMode = false;
-    bar.classList.toggle("on", selMode);
-    cnt.textContent = selSet.size + " selected";
-    bubbles.forEach((b) => b.classList.toggle("irf-swipe-sel", selMode && selSet.has(b.dataset.mid)));
-  }
-  function enterSel(mid) {
-    if (!mid) return;
-    selMode = true; selSet.clear(); selSet.add(mid); update();
-    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
-  }
-  function exitSel() { selMode = false; selSet.clear(); update(); }
-  function toggleSel(mid) {
-    if (!mid) return;
-    if (selSet.has(mid)) selSet.delete(mid); else selSet.add(mid);
-    if (!selSet.size) selMode = false;
-    update();
-  }
-
-  bar.addEventListener("click", async (e) => {
-    const b = e.target.closest("button[data-act]"); if (!b) return;
-    const act = b.dataset.act;
-    if (act === "cancel") { exitSel(); return; }
-    if (act === "copy") {
-      const t = [...document.querySelectorAll("#messages .bubble[data-mid]")].filter((b) => selSet.has(b.dataset.mid)).map(bubbleText).filter(Boolean).join("\n");
-      try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(t); say("Copied " + selSet.size + " message(s)"); } catch (x) { say("Could not copy"); }
-      exitSel(); return;
-    }
-    if (act === "del") {
-      const mids = [...selSet];
-      mids.forEach((m) => { try { window.__hideMsg(m); } catch (x) {} });
-      if (typeof window.__undo === "function") {
-        window.__undo(mids.length > 1 ? mids.length + " messages deleted" : "Message deleted", () => {
-          mids.forEach((m) => { try { window.__unhideMsg(m); } catch (x) {} });
-        }, 9000);
-      }
-      say(mids.length > 1 ? mids.length + " messages deleted" : "Message deleted");
-      exitSel();
-    }
-  });
-
-  /* swipe (left or right) on a message bubble = start selection */
-  let tr = null;
-  document.addEventListener("pointerdown", (e) => {
-    if (selMode) return;
-    const t = e.target;
-    if (!t || !t.closest) return;
-    const b = t.closest("#messages .bubble[data-mid]");
-    if (!b || t.closest("button,a,input,textarea,select")) return;
-    tr = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), b };
-  }, true);
-  document.addEventListener("pointermove", (e) => {
-    if (!tr || e.pointerId !== tr.id) return;
-    if (Math.abs(e.clientY - tr.y) > 34) tr = null;
-  }, true);
-  document.addEventListener("pointerup", (e) => {
-    if (!tr || e.pointerId !== tr.id) return;
-    const q = tr; tr = null;
+      b.innerHTML = '<span style="width:28px;text-align:center;font-size:19px;flex:none">✖</span><span style="flex:1">Cancel friend r/* Part 2 swipe selection replaced by WhatsApp Action Bar to avoid overlap & lag */q = tr; tr = null;
     const dx = e.clientX - q.x, dy = e.clientY - q.y, dt = Date.now() - q.t;
     if (dt < 700 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       lastSwipe = Date.now();
@@ -12713,7 +12747,16 @@ scan(document.body);
       }
       function detWall(body,frame){
         var SOLID=[{v:'default',bg:''},{v:'navy',bg:'#0b1220'},{v:'teal',bg:'#0b3b3a'},{v:'ocean',bg:'#0f2a4a'},{v:'plum',bg:'#2a1a40'},{v:'slate',bg:'#2a2f36'},{v:'maroon',bg:'#3a1f1f'},{v:'mist',bg:'#e9edf0'}];
-        var GRAD=[{v:'g1',bg:'linear-gradient(160deg,#134e5e,#71b280)'},{v:'g2',bg:'linear-gradient(160deg,#355c7d,#6c5b7b,#c06c84)'},{v:'g3',bg:'linear-gradient(160deg,#0f2027,#203a43,#2c5364)'},{v:'g4',bg:'linear-gradient(160deg,#42275a,#734b6d)'}];
+        var GRAD=[
+          {v:'g1',bg:'linear-gradient(160deg,#134e5e,#71b280)'},
+          {v:'g2',bg:'linear-gradient(160deg,#355c7d,#6c5b7b,#c06c84)'},
+          {v:'g3',bg:'linear-gradient(160deg,#0f2027,#203a43,#2c5364)'},
+          {v:'g4',bg:'linear-gradient(160deg,#42275a,#734b6d)'},
+          {v:'rainbow',bg:'linear-gradient(135deg,#ef4444,#f97316,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899)'},
+          {v:'sunset_fire',bg:'linear-gradient(135deg,#ff0844,#ffb199)'},
+          {v:'cyber_mesh',bg:'linear-gradient(135deg,#111827,#311042,#182238,#0284c7)'},
+          {v:'emerald_gold',bg:'linear-gradient(135deg,#064e3b,#047857,#10b981,#fbbf24)'}
+        ];
         function refresh(){_PVST.wbg=_lg('irf_wall_bg','');_PVST.wimg=_lg('irf_wall_img','');_PVST.dim=_lg('irf_wall_dim','0');try{window.__applyChatWall&&window.__applyChatWall();}catch(_){}_pv(frame);}
         function markSel(){var cur=_lg('irf_wall','default');[].forEach.call(body.querySelectorAll('.irf-wall-sw'),function(x){x.classList.toggle('sel',x.getAttribute('data-v')===cur);});}
         function swGrid(list,cls){
@@ -12817,12 +12860,12 @@ scan(document.body);
       };
       var CATS=[
         ['Account',['My profile','Account settings','Linked devices','Vault (notes, photos, files)','@logout','@delete']],
-        ['Chat settings',['Chat settings','Media & downloads']],
+        ['Chat settings',['#Wallpaper','Chat settings','Media & downloads']],
         ['Security',['App lock (PIN)','Private chats (lock & hide)','Screen privacy','Permissions','Safety center']],
         ['Privacy',['Privacy']],
         ['Calls',['Call options','Noise cancellation','Live caption','Cast / screen mirroring']],
         ['Notifications',['Notifications & sound']],
-        ['Appearance',['#Theme','#Fonts','#Wallpaper','#Language','Theme & appearance']],
+        ['Appearance',['#Theme','#Fonts','#Language','Theme & appearance']],
         ['Data',['Storage & data','Backup & restore','Data saver']],
         ['Help',['App update','Add to home screen','Send feedback']]
       ];
@@ -13442,6 +13485,32 @@ addEventListener('keydown',function(e){
 
 </script>
 <style id="irfWaBubbleShape">
+
+.irf-chat-date-pill{
+  align-self: center !important;
+  background: rgba(17, 27, 33, 0.82) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #8696a0 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  padding: 5px 14px !important;
+  border-radius: 12px !important;
+  margin: 10px auto 6px !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25) !important;
+  text-align: center !important;
+  user-select: none !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  letter-spacing: 0.2px !important;
+}
+body:not(.theme-dark) .irf-chat-date-pill{
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: #54656f !important;
+}
+
 /* 3.5.51: WhatsApp-style bubble: no border, rounder, tail on first bubble of a run, no sender name in 1:1 chat */
 html body #chatView #messages .bubble{border:0!important;border-radius:18px!important;position:relative;overflow:visible!important;padding:7px 11px 6px!important;box-shadow:0 1px .5px rgba(0,0,0,.25)!important}
 html body #chatView #messages .bubble .bsender{display:none!important}
@@ -13453,11 +13522,11 @@ html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-pat
 </style>
 <script id="irfWaSystemJs">
 
-/* ===== IrfanTalk v3.5.53: WhatsApp Action Bar, Photo 2 Delete Modal, Call Cards in Chat, and Deleted Placeholders ===== */
+/* ===== IrfanTalk v3.5.54: Full Multi-Select WhatsApp Flow, Auto-Clear on Exit, and Dialog Cleanup ===== */
 (function(){
   "use strict";
 
-  // Create WhatsApp Top Selection Bar (Photo 1)
+  // Create WhatsApp Top Selection Bar (Photo 1) inside #chatView
   let selBar = document.getElementById("irfWaSelBar");
   if(!selBar){
     selBar = document.createElement("div");
@@ -13480,12 +13549,12 @@ html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-pat
     else document.body.appendChild(selBar);
   }
 
-  // Create Photo 2 Exact Delete Modal with IT Logo
+  // Create Photo 2 Exact Delete Modal with IT Logo INSIDE #chatView
   let delModal = document.getElementById("irfWaDelModal");
   if(!delModal){
     delModal = document.createElement("div");
     delModal.id = "irfWaDelModal";
-    delModal.style.cssText = "position:fixed;inset:0;z-index:10900;background:rgba(0,0,0,0.68);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;animation:irfFadeIn .18s ease;font-family:system-ui,-apple-system,sans-serif;";
+    delModal.style.cssText = "position:absolute;inset:0;z-index:10900;background:rgba(0,0,0,0.68);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;animation:irfFadeIn .18s ease;font-family:system-ui,-apple-system,sans-serif;";
     delModal.innerHTML = `
       <div class="del-dialog" style="width:100%;max-width:320px;background:#ffffff;border-radius:22px;border:1px solid #e1e7ec;box-shadow:0 16px 40px rgba(0,0,0,0.5);overflow:hidden;animation:popIn .2s cubic-bezier(.2,.8,.2,1);color:#111b21;">
         <div style="padding:18px 20px 12px;position:relative;">
@@ -13520,121 +13589,168 @@ html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-pat
         </div>
       </div>
     `;
-    document.body.appendChild(delModal);
+    const cv = document.getElementById("chatView");
+    if(cv) cv.appendChild(delModal);
+    else document.body.appendChild(delModal);
   }
 
-  let selectedBubble = null;
+  // MULTI-SELECTION STATE
+  const selectedBubbles = new Set();
+
+  function updateSelectionUI(){
+    const sb = document.getElementById("irfWaSelBar");
+    if(!selectedBubbles.size){
+      if(sb) sb.style.display = "none";
+      return;
+    }
+    if(sb) sb.style.display = "flex";
+    const cnt = document.getElementById("irfWaSelCount");
+    if(cnt) cnt.textContent = selectedBubbles.size + " selected";
+  }
 
   function clearSelection(){
-    if(selectedBubble){
-      selectedBubble.style.outline = "";
-      selectedBubble.style.filter = "";
-      selectedBubble = null;
-    }
-    const sb = document.getElementById("irfWaSelBar");
-    if(sb) sb.style.display = "none";
+    selectedBubbles.forEach(b=>{
+      try {
+        b.style.outline = "";
+        b.style.filter = "";
+        b.classList.remove("irf-wa-selected");
+      } catch(e){}
+    });
+    selectedBubbles.clear();
+    updateSelectionUI();
+
+    // Also close delete modal if open
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "none";
   }
 
-  function startSelection(b){
+  function toggleBubbleSelection(b){
     if(!b) return;
-    clearSelection();
-    selectedBubble = b;
-    b.style.outline = "2px solid #00a884";
-    b.style.filter = "brightness(1.15)";
-    const sb = document.getElementById("irfWaSelBar");
-    if(sb){
-      sb.style.display = "flex";
-      const cnt = document.getElementById("irfWaSelCount");
-      if(cnt) cnt.textContent = "1 selected";
+    if(selectedBubbles.has(b)){
+      selectedBubbles.delete(b);
+      b.style.outline = "";
+      b.style.filter = "";
+      b.classList.remove("irf-wa-selected");
+    } else {
+      selectedBubbles.add(b);
+      b.style.outline = "2px solid #00a884";
+      b.style.filter = "brightness(1.15)";
+      b.classList.add("irf-wa-selected");
     }
+    updateSelectionUI();
   }
 
-  // Bind close selection
+  // Global Bubble Click Delegator: When in selection mode, tap selects/deselects!
+  document.addEventListener("click", e=>{
+    if(!selectedBubbles.size) return;
+    const b = e.target.closest && (e.target.closest("#messages .bubble") || e.target.closest("#messages .call-bubble"));
+    if(b && !e.target.closest("#irfWaSelBar") && !e.target.closest("#irfWaDelModal")){
+      e.preventDefault();
+      e.stopPropagation();
+      toggleBubbleSelection(b);
+    }
+  }, true);
+
+  // Bind close selection button
   const closeBtn = document.getElementById("irfWaSelClose");
   if(closeBtn) closeBtn.onclick = clearSelection;
 
   // Bind Delete trigger
   const delBtn = document.getElementById("irfWaSelDel");
   if(delBtn) delBtn.onclick = ()=>{
-    if(!selectedBubble) return;
-    const b = selectedBubble;
-    const mine = b.dataset.mine === "1" || b.classList.contains("mine");
-    const ts = +(b.dataset.ts2 || b.dataset.ts || 0);
-    const age = ts ? Date.now() - ts : 0;
-    const optEveryone = document.getElementById("irfWaDelOptEveryone");
+    if(!selectedBubbles.size) return;
 
-    // 24 hour rule for Delete for Everyone
-    if(mine && (!ts || age <= 86400000)){
-      if(optEveryone) optEveryone.style.display = "flex";
-    } else {
-      if(optEveryone) optEveryone.style.display = "none";
-    }
+    // Check if ALL selected bubbles can be deleted for everyone (must be mine AND <= 24h old)
+    let canDeleteEveryone = true;
+    selectedBubbles.forEach(b=>{
+      const mine = b.dataset.mine === "1" || b.classList.contains("mine");
+      const ts = +(b.dataset.ts2 || b.dataset.ts || 0);
+      const age = ts ? Date.now() - ts : 0;
+      if(!mine || (ts && age > 86400000)){
+        canDeleteEveryone = false;
+      }
+    });
+
+    const optEveryone = document.getElementById("irfWaDelOptEveryone");
+    if(optEveryone) optEveryone.style.display = canDeleteEveryone ? "flex" : "none";
 
     const dm = document.getElementById("irfWaDelModal");
     if(dm) dm.style.display = "flex";
   };
 
-  // Close modal bindings
+  // Close modal cancel bindings -> User said: "popup ko cancel karne par chating selected hi rahti hai" -> Now CANCELS SELECTION TOO!
   const cancelBtn = document.getElementById("irfWaDelCancel");
-  if(cancelBtn) cancelBtn.onclick = ()=>{
-    const dm = document.getElementById("irfWaDelModal");
-    if(dm) dm.style.display = "none";
-  };
+  if(cancelBtn) cancelBtn.onclick = clearSelection;
   const closeModalBtn = document.getElementById("irfWaDelClose");
-  if(closeModalBtn) closeModalBtn.onclick = ()=>{
-    const dm = document.getElementById("irfWaDelModal");
-    if(dm) dm.style.display = "none";
-  };
+  if(closeModalBtn) closeModalBtn.onclick = clearSelection;
 
   // Delete for Me handler
   const optMe = document.getElementById("irfWaDelOptMe");
   if(optMe) optMe.onclick = ()=>{
-    const dm = document.getElementById("irfWaDelModal");
-    if(dm) dm.style.display = "none";
-    if(selectedBubble){
-      const mid = selectedBubble.dataset.mid;
+    const count = selectedBubbles.size;
+    selectedBubbles.forEach(b=>{
+      const mid = b.dataset.mid;
       if(mid && window.__hideMsg) window.__hideMsg(mid);
-      else selectedBubble.remove();
-      if(window.__ui && window.__ui.toast) window.__ui.toast("Message deleted for you");
-      clearSelection();
-    }
+      else b.remove();
+    });
+    if(window.__ui && window.__ui.toast) window.__ui.toast(count > 1 ? (count + " messages deleted for you") : "Message deleted for you");
+    clearSelection();
   };
 
   // Delete for Everyone handler
   const optEveryone = document.getElementById("irfWaDelOptEveryone");
   if(optEveryone) optEveryone.onclick = async ()=>{
-    const dm = document.getElementById("irfWaDelModal");
-    if(dm) dm.style.display = "none";
-    if(selectedBubble){
-      const b = selectedBubble;
+    const count = selectedBubbles.size;
+    const bubblesToDelete = [...selectedBubbles];
+    clearSelection();
+
+    const p = (window.activeUser || {}).uid;
+    const pair = p ? ((typeof pairPath === "function") ? pairPath(p) : ("chats/" + p)) : "";
+
+    for(const b of bubblesToDelete){
       const mid = b.dataset.mid;
-      clearSelection();
-
-      // Trigger Firebase remove
-      try {
-        const p = (window.activeUser || {}).uid;
-        if(p && mid && typeof firebase !== "undefined" && firebase.database){
-          const pair = (typeof pairPath === "function") ? pairPath(p) : ("chats/" + p);
+      if(p && mid && typeof firebase !== "undefined" && firebase.database && pair){
+        try {
           await firebase.database().ref(pair + "/" + mid).remove();
+        } catch(err){
+          console.warn(err);
         }
-      } catch(err){
-        console.warn("Delete for everyone error:", err);
       }
-
-      // Turn bubble into "This message was deleted" placeholder
+      // Turn into deleted placeholder
       b.className = "bubble " + (b.classList.contains("mine") ? "mine" : "them") + " deleted";
       b.style.fontStyle = "italic";
       b.style.opacity = "0.75";
       b.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg> This message was deleted</span>';
-      if(window.__ui && window.__ui.toast) window.__ui.toast("This message was deleted");
     }
+
+    if(window.__ui && window.__ui.toast) window.__ui.toast(count > 1 ? (count + " messages deleted") : "This message was deleted");
   };
 
-  // Intercept window.__msgMenu so Long-Press opens Photo 1 Selection Bar directly!
+  // Long-press opens Selection Bar and adds to selection
   window.__msgMenu = function(b, x, y){
-    startSelection(b);
+    toggleBubbleSelection(b);
     return true; // suppresses old bottom sheet
   };
+
+  // CRITICAL CLEANUP: When exiting chat room (back button or closeChat), CLEAR EVERYTHING!
+  const origCloseChat = window.closeChat;
+  window.closeChat = function(){
+    clearSelection();
+    const dm = document.getElementById("irfWaDelModal");
+    if(dm) dm.style.display = "none";
+    const sb = document.getElementById("irfWaSelBar");
+    if(sb) sb.style.display = "none";
+    try{ if(typeof origCloseChat === "function") return origCloseChat.apply(this, arguments); }catch(e){}
+  };
+
+  const backBtn = document.getElementById("backBtn");
+  if(backBtn){
+    const origBack = backBtn.onclick;
+    backBtn.onclick = function(){
+      clearSelection();
+      if(typeof origBack === "function") return origBack.apply(this, arguments);
+    };
+  }
 
   // Inject Call History into Active Chat Stream
   async function loadCallCardsForChat(pUid){
@@ -13675,8 +13791,7 @@ html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-pat
             <span style="font-size:10.5px;color:#8696a0;align-self:flex-end;">${timeStr}</span>
           `;
 
-          // Long press on call card allows deleting call log
-          card.oncontextmenu = (e)=>{ e.preventDefault(); startSelection(card); };
+          card.oncontextmenu = (e)=>{ e.preventDefault(); toggleBubbleSelection(card); };
           msgs.appendChild(card);
         }
       });
@@ -13687,6 +13802,7 @@ html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-pat
   const origOpen = window.openChat;
   if(typeof origOpen === "function"){
     window.openChat = async function(p){
+      clearSelection();
       const r = await origOpen.apply(this, arguments);
       if(p && p.uid){
         setTimeout(()=>loadCallCardsForChat(p.uid), 400);
@@ -13694,6 +13810,129 @@ html body #chatView #messages .bubble.run-first.mine::before{right:-8px;clip-pat
       return r;
     };
   }
+})();
+
+</script>
+<script id="irfVideoCallPipJs">
+
+/* ===== IrfanTalk v3.5.57: Video Call Icons, Default Full Screen & Back Swipe PiP Mini Screen ===== */
+(function(){
+  "use strict";
+
+  const ICONS = {
+    muteOn: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>',
+    muteOff: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>',
+    camOn: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 10 5-3v10l-5-3"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+    camOff: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="m16 10 5-3v10l-5-3"/><path d="M2 6h4m4 0h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>',
+    flip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>',
+    end: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>',
+    accept: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+  };
+
+  function updateCallButtons(){
+    const m = document.getElementById("icMute");
+    if(m && (!m.dataset.hasIcon || m.textContent)){
+      m.innerHTML = m.classList.contains("is-off") ? ICONS.muteOff : ICONS.muteOn;
+      m.setAttribute("aria-label", "Mute");
+      m.dataset.hasIcon = "1";
+    }
+    const c = document.getElementById("icCam");
+    if(c && (!c.dataset.hasIcon || c.textContent)){
+      c.innerHTML = c.classList.contains("is-off") ? ICONS.camOff : ICONS.camOn;
+      c.setAttribute("aria-label", "Camera");
+      c.dataset.hasIcon = "1";
+    }
+    const f = document.getElementById("icFlip");
+    if(f && (!f.dataset.hasIcon || f.textContent)){
+      f.innerHTML = ICONS.flip;
+      f.setAttribute("aria-label", "Flip Camera");
+      f.dataset.hasIcon = "1";
+    }
+    const e = document.getElementById("icEnd");
+    if(e && (!e.dataset.hasIcon || e.textContent)){
+      e.innerHTML = ICONS.end;
+      e.setAttribute("aria-label", "End Call");
+      e.dataset.hasIcon = "1";
+    }
+    const a = document.getElementById("icAcc");
+    if(a && (!a.dataset.hasIcon || a.textContent)){
+      a.innerHTML = ICONS.accept;
+      a.setAttribute("aria-label", "Accept Call");
+      a.dataset.hasIcon = "1";
+    }
+    const fullBtn = document.getElementById("icFull");
+    if(fullBtn) fullBtn.style.display = "none";
+  }
+
+  // Monitor and ensure default Full Screen for video calls
+  setInterval(()=>{
+    const ov = document.getElementById("irfanCallOverlay");
+    if(!ov) return;
+    updateCallButtons();
+
+    // Default Full Screen Mode whenever call is open
+    if(ov.classList.contains("is-open") && !ov.classList.contains("vid-full") && !ov.classList.contains("is-pip")){
+      ov.classList.add("vid-full");
+    }
+  }, 250);
+
+  // Picture-in-Picture Mini Screen behavior:
+  // When user taps on PiP mini window, restore to full screen!
+  document.addEventListener("click", e=>{
+    const ov = document.getElementById("irfanCallOverlay");
+    if(!ov || !ov.classList.contains("is-pip")) return;
+
+    // If user tapped End button on PiP window, allow end
+    if(e.target.closest("#icEnd")) return;
+
+    // Any other tap on PiP window expands back to full screen
+    if(e.target.closest("#irfanCallOverlay")){
+      ov.classList.remove("is-pip");
+      ov.classList.add("vid-full");
+    }
+  }, true);
+
+  // Hook Back Swipe / Back Button to minimize into PiP instead of closing call
+  window.addEventListener("popstate", e=>{
+    const ov = document.getElementById("irfanCallOverlay");
+    if(ov && ov.classList.contains("is-open") && !ov.classList.contains("is-pip")){
+      e.preventDefault && e.preventDefault();
+      ov.classList.add("is-pip");
+      try { history.pushState({ irfCallPip: 1 }, ""); } catch(_) {}
+    }
+  }, true);
+
+  // Also hook chat back button (←) so tapping it minimizes active call into PiP!
+  document.addEventListener("click", e=>{
+    const bk = e.target.closest && e.target.closest("#backBtn");
+    const ov = document.getElementById("irfanCallOverlay");
+    if(bk && ov && ov.classList.contains("is-open") && !ov.classList.contains("is-pip")){
+      ov.classList.add("is-pip");
+    }
+  }, true);
+
+  // Draggable PiP Mini Screen (touch & mouse)
+  let pipDragging = false, startX, startY, initX, initY;
+  document.addEventListener("pointerdown", e=>{
+    const ov = document.getElementById("irfanCallOverlay");
+    if(!ov || !ov.classList.contains("is-pip") || e.target.closest("#icEnd")) return;
+    pipDragging = true;
+    startX = e.clientX; startY = e.clientY;
+    const r = ov.getBoundingClientRect();
+    initX = r.left; initY = r.top;
+  });
+
+  document.addEventListener("pointermove", e=>{
+    if(!pipDragging) return;
+    const ov = document.getElementById("irfanCallOverlay");
+    if(!ov || !ov.classList.contains("is-pip")) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    ov.style.left = Math.max(8, Math.min(window.innerWidth - 148, initX + dx)) + "px";
+    ov.style.top = Math.max(8, Math.min(window.innerHeight - 208, initY + dy)) + "px";
+    ov.style.right = "auto"; ov.style.bottom = "auto";
+  });
+
+  document.addEventListener("pointerup", ()=>{ pipDragging = false; });
 })();
 
 </script>
